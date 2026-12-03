@@ -191,6 +191,16 @@ async function init() {
     if (e.total) { const p = e.loaded / e.total; document.querySelector('#bar i').style.width = p * 100 + '%'; $('pct').textContent = Math.round(p * 100) + '%'; }
   }, rej));
   $('pct').textContent = 'Preparing materials…';
+  // 2026-12-03: the furniture / decor models after home.glb are ~280 MB on the live site → show files + MB so the screen never looks frozen
+  {
+    let mb = 0; const po = typeof PerformanceObserver !== 'undefined' ? new PerformanceObserver(l => { for (const e of l.getEntries()) mb += (e.transferSize || e.encodedBodySize || 0) / 1e6; }) : null;
+    try { po && po.observe({ type: 'resource', buffered: false }); } catch (e) { /* older browsers: files only */ }
+    THREE.DefaultLoadingManager.onProgress = (url, done, total) => {
+      if (window.__ready) { THREE.DefaultLoadingManager.onProgress = () => {}; po && po.disconnect(); return; }
+      $('pct').textContent = `Loading furniture, decor and textures… ${done} / ${total} files${mb > 1 ? ` · ${mb.toFixed(0)} MB` : ''}`;
+      document.querySelector('#bar i').style.width = Math.round(done / Math.max(total, 1) * 100) + '%';
+    };
+  }
   await new Promise(r => setTimeout(r, 0));
   const root = gltf.scene; scene.add(root); root.updateMatrixWorld(true);
   const raw = [];
@@ -218,7 +228,12 @@ async function init() {
   if (!NODECOR) { try { upgradeV1Decor(); } catch (e) { console.warn('upgradeV1Decor', e); } }
   await loadLayouts();
   // site conditions first: they move v1 baselines (g.init), and the owner's saved edits are absolute poses applied after
-  buildSiteFixtures(); loadStored();
+  buildSiteFixtures();
+  // owner-marked defaults (defaults.json, written by tools/serve.py /api/defaults; static file on the live site)
+  siteDefaults = await fetch('defaults.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!siteDefaults || typeof siteDefaults.rooms !== 'object') siteDefaults = { rooms: {} };
+  defaultsApi = !TOUCH && await fetch('api/defaults', { cache: 'no-store' }).then(r => r.ok && /json/.test(r.headers.get('content-type') || '')).catch(() => false);
+  loadStored();
   buildCurtains();
   commonSenseDoors();
   interiorsOn = params.get('interiors') !== '0'; buildInteriors();
@@ -1189,7 +1204,8 @@ function exportLayout() {
 }
 function persist() { store = exportLayout(); try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* storage unavailable */ } }
 function importLayout(d) {
-  if (!d || d.v !== 2) d = { v: 2, sel: {}, edits: {} };
+  const fresh = !d || d.v !== 2;   // first visit: no saved picks → owner-marked defaults + code defaults only
+  if (fresh) d = { v: 2, sel: {}, edits: {} };
   const chosen = { ...(d.chosen || {}) };
   store = { v: 2, sel: { ...(d.sel || {}) }, edits: { ...(d.edits || {}) }, chosen, variant: { ...(d.variant || {}) } };
   // one-time migration (2026-11-10): Dress option1 became 'Walk-in designs' with switchable passage wall + wardrobe.
@@ -1263,13 +1279,23 @@ function importLayout(d) {
     store.variant[r + '|option1|walls'] = 'charcoal';
   }
   store.mig = { ...(d.mig || {}), dress1110: 1, balbench1111: 1, bedrooms1111: 1, outchair1111: 1, utilsink1111: 1, master1112: 1, living1112: 1, puja1112: 1 };
-  for (const r of roomNames) setRoomLayout(r, (chosen[r] && store.sel[r]) || DEFAULTS[r] || 'original', { quiet: true });
+  if (fresh) { for (const k of Object.keys(chosen)) delete chosen[k]; store.sel = {}; store.variant = {}; }   // the migrations only matter for saved states
+  // owner-marked defaults (2026-12-03) win over the code DEFAULTS for every room this browser has not chosen itself
+  for (const r of roomNames) {
+    const def = (siteDefaults.rooms || {})[r]; if (chosen[r] || !def || !def.opt) continue;
+    if (!(layoutMods[r] || [ORIGINAL]).some(m => m.id === def.opt)) continue;
+    store.sel[r] = def.opt;
+    for (const [sid, v] of Object.entries(def.slots || {})) store.variant[slotKey(r, def.opt, sid)] = v;
+    if (def.edits && !store.edits[r + '|' + def.opt]) store.edits[r + '|' + def.opt] = def.edits;
+  }
+  for (const r of roomNames) setRoomLayout(r, (chosen[r] && store.sel[r]) || ((siteDefaults.rooms || {})[r] && store.sel[r]) || DEFAULTS[r] || 'original', { quiet: true });
   applyVisibility(); renderLayoutUI();
 }
 function loadStored() { let d = null; try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { /* ignore corrupt state */ } importLayout(d); }
 
 /* ---------- per-room layout options (layouts/registry.js) ---------- */
 const layoutMods = {}, layoutExtras = {}, roomMood = {};
+let siteDefaults = { rooms: {} }, defaultsApi = false;
 const fixtureMoods = {};   // room → [moods] of permanent light fittings (replaced v1 fittings, layouts/site.js V1_FITTINGS)
 let layoutRoom = 'Master bedroom';
 const ORIGINAL = { id: 'original', name: 'Original (version 1)', summary: 'The room exactly as designed in the version-1 Blender file.', facts: [], apply(ctx) { if (ORIGINAL_ACS[ctx.room]) addRoomAC(ctx, ORIGINAL_ACS[ctx.room]); return {}; } };   // owner 2026-11-12: every design incl. the original shows the owners' AC model (layouts/aircon.js)
@@ -1869,7 +1895,8 @@ function renderLayoutUI() {
     ${facts.length ? `<table class="facts">${facts.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}
     ${projectorParts(room) ? `<div class="row"><button data-proj class="${(projState[room] || {}).on ? 'on' : ''}">${(projState[room] || {}).on ? '■ Projector off' : '▶ Projector on'}</button></div>` : ''}
     ${ex.moods.length ? `<div class="row moods">${['normal', 'gaming', 'movie', 'off'].map(m => `<button data-mood="${m}" class="${(roomMood[room] || 'normal') === m ? 'on' : ''}">${m[0].toUpperCase() + m.slice(1)}</button>`).join('')}</div>` : ''}
-    <div class="row"><button id="lView">View this room</button><button id="lReset">Reset my edits</button></div>`;
+    <div class="row"><button id="lView">View this room</button><button id="lReset">Reset my edits</button></div>
+    ${defaultsUI(room)}`;
   $('lRoom').onchange = e => { layoutRoom = e.target.value; renderLayoutUI(); };
   box.querySelectorAll('select[data-slot]').forEach(sel => sel.onchange = e => setVariant(room, e.target.value, sel.dataset.slot));
   box.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { store.chosen = store.chosen || {}; store.chosen[room] = true; setRoomLayout(room, b.dataset.opt); });
@@ -1884,6 +1911,42 @@ function renderLayoutUI() {
   });
   $('lView').onclick = () => enterRoom(room);
   $('lReset').onclick = () => resetRoom(room);
+  box.querySelectorAll('[data-def]').forEach(b => b.onclick = () => markDefault(b.dataset.def === 'all' ? roomNames : [room], b.dataset.def === 'clear'));
+}
+/* owner 2026-12-03: "mark the designs as default so that the same is reflected in the VPS version".
+   Local viewer only (tools/serve.py): ⭐ saves this room's option + every element choice + furniture moves to defaults.json;
+   the live site reads defaults.json → first-time visitors (and every room a visitor has not changed) see the marked design. */
+function currentDesign(room) {
+  const opt = store.sel[room] || 'original', mod = (layoutMods[room] || []).find(m => m.id === opt) || ORIGINAL;
+  const slots = {}; for (const sl of slotsOf(mod)) slots[sl.id] = slotValue(room, opt, sl.id);
+  const ed = exportRoom(room), edits = (Object.keys(ed.items).length || Object.keys(ed.clones).length) ? ed : undefined;
+  const names = slotsOf(mod).map(sl => (sl.variants.find(v => v.id === slots[sl.id]) || {}).name).filter(Boolean);
+  return { opt, slots, edits, label: [mod.name, ...names].join(' · ') };
+}
+const sameDesign = (a, b) => !!a && !!b && a.opt === b.opt && JSON.stringify(Object.entries(a.slots || {}).sort()) === JSON.stringify(Object.entries(b.slots || {}).sort()) && JSON.stringify(a.edits || null) === JSON.stringify(b.edits || null);
+function defaultsUI(room) {
+  if (!defaultsApi) return '';
+  const def = (siteDefaults.rooms || {})[room], same = sameDesign(def, currentDesign(room));
+  const nMarked = roomNames.filter(r => (siteDefaults.rooms || {})[r]).length;
+  const st = !def ? 'Not marked yet — new visitors get the built-in default.' : same ? `✓ What you see is the default (marked ${def.marked || ''}).` : `Default is different: ${def.label || def.opt}${def.edits ? ' (with furniture moves)' : ''}.`;
+  return `<div class="sec">Default design for the live site</div>
+    <p class="sum">${st.replace(/[&<>]/g, '')}</p>
+    <div class="row"><button data-def="room" class="${same ? 'on' : ''}">${same ? '★ Default' : '⭐ Make this the default'}</button><button data-def="all" title="Mark every room as it looks now">⭐ Mark all ${roomNames.length} rooms</button>${def ? '<button data-def="clear" title="Remove the mark: the built-in default is used">Clear</button>' : ''}</div>
+    <small>${nMarked} / ${roomNames.length} rooms marked. Tell me when you are done and I will deploy them.</small>`;
+}
+async function markDefault(list, clear) {
+  try {
+    let d = null;
+    for (const r of list) {
+      const body = clear ? { room: r, remove: true } : { room: r, entry: currentDesign(r) };
+      const res = await fetch('api/defaults', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.status);
+      d = (await res.json()).defaults;
+    }
+    if (d) siteDefaults = d;
+    setMsg(clear ? `${list[0]}: default mark removed` : list.length > 1 ? `All ${list.length} rooms marked as the default design` : `${list[0]}: marked as the default design (${currentDesign(list[0]).label})`);
+  } catch (e) { setMsg('Could not save the default: ' + e.message + ' — use the local viewer (python3 tools/serve.py 8000)'); }
+  renderLayoutUI();
 }
 
 /* ---------- clone / delete ---------- */
