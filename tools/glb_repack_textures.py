@@ -1,6 +1,8 @@
 import json, struct, sys, io
 from PIL import Image
+# usage: glb_repack_textures.py in.glb out.glb [max_px=1024] [--jpeg]   (--jpeg also re-encodes opaque PNGs that are not resized)
 src, dst = sys.argv[1], sys.argv[2]
+MAXPX = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 1024; JPEG = '--jpeg' in sys.argv
 b = open(src, 'rb').read(); off = 12; js = None; binc = None
 while off < len(b):
     cl, ct = struct.unpack('<I4s', b[off:off+8])
@@ -8,11 +10,11 @@ while off < len(b):
     elif ct == b'BIN\x00': binc = b[off+8:off+8+cl]
     off += 8 + cl
 bv = js['bufferViews']; repl = {}
-for im in js['images']:
+for im in js.get('images', []):
     v = bv[im['bufferView']]; data = binc[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]
     I = Image.open(io.BytesIO(data)); I.load()
-    if max(I.size) > 1024:
-        I.thumbnail((1024, 1024), Image.LANCZOS); o = io.BytesIO()
+    if max(I.size) > MAXPX or (JPEG and im.get('mimeType') == 'image/png'):
+        I.thumbnail((MAXPX, MAXPX), Image.LANCZOS); o = io.BytesIO()
         if I.mode in ('RGBA', 'LA') and I.getextrema()[-1][0] < 255: I.save(o, 'PNG', optimize=True); im['mimeType'] = 'image/png'
         else: I.convert('RGB').save(o, 'JPEG', quality=88); im['mimeType'] = 'image/jpeg'
         repl[im['bufferView']] = o.getvalue()

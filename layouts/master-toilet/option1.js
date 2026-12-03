@@ -25,6 +25,13 @@ export default {
       ctx.find(/^master-vanity/).forEach(ctx.hide);
       const va = new ctx.THREE.Group(); va.add(VM.sink); va.add(VM.mirror);
       ctx.add('bath-vanity', { obj: va }, 0, 0, 0, { name: 'Bathroom: vanity (Sink cabinet A by cirno + mirror by ocelotlmx, CC BY 4.0)' });
+      // 2026-11-12 bathroom fittings (owner: "replace with the relevant 3D models"): the v1 brass wall-rail rain shower → GROHE
+      // SmartControl valve + Rainshower 310 head on the same south wall spot (x 4.32), hand-shower kit on the west wall, health
+      // faucet east of the WC; brushed gold like the v1 brass. Models Bimstore UK / trendforward, Sketchfab, CC BY 4.0.
+      const sw = ctx.lib.bathShowerSet({ finish: 'brass', floor: 0.112, valve: ['s', 4.32, 5.044], hand: ['w', 4.3, 3.82] });
+      if (sw) { ctx.find(/^master-shower#1$/).forEach(ctx.hide); ctx.add('bath-shower-fittings', sw, 0, 0, 0, { name: 'Bathroom: shower fittings (GROHE SmartControl + Rainshower 310 + Euphoria, Bimstore UK, CC BY 4.0)' }); }
+      const hf = ctx.lib.healthFaucet({ finish: 'brass' }); hf.obj.rotation.y = Math.PI; hf.obj.position.set(6.56, 0.13, 5.044);
+      const hg = new ctx.THREE.Group(); hg.add(hf.obj); ctx.add('bath-health-faucet', { obj: hg }, 0, 0, 0, { name: 'Bathroom: health faucet' });
       return {};
     }
     ctx.find(/^(master-shower|master-vanity|master-wc|master-toilet)/).forEach(ctx.hide);

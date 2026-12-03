@@ -1,6 +1,7 @@
 // Option 1 — TV on the east wall shared with the master toilet; bed headboard on the west wall (as in the floor plan).
 import { ROOM, clearV1, placeBedSet, clearZones, loungeChair } from './common.js';
 import { PALETTE, projectorSet , airCon, masterBed, BED_SLOT } from './style.js';
+import { applyMasterCeiling, ceilingSlot, cassetteRect } from './ceiling.js';
 
 // Owner reference (2026-11-10): wave-top oak slat wall with LED halo behind the bed on the west wall, warm beige paint,
 // cream two-drawer nightstands on the floor (the v1 wall-hung bedsides hung off the v1 headboard and floated once the
@@ -22,7 +23,7 @@ function headboardWall(ctx) {
   ctx.mood(wave.moods);
   return wave;
 }
-function bedAndBedside(ctx, v1bed) {
+function bedAndBedside(ctx, v1bed, ceil) {
   const { lib } = ctx;
   if (v1bed) ctx.hide(v1bed);
   const b = masterBed(ctx, { mattressW: BED.mattressW, mattressL: BED.mattressL, hbH: BED.hbH, fabricColour: PALETTE.bed });
@@ -31,8 +32,12 @@ function bedAndBedside(ctx, v1bed) {
   const nN = { w: Math.min(0.5, zN - 0.03 - 1.3), d: 0.42, h: 0.58 }, nS = { w: Math.min(0.5, 4.93 - zS - 0.03), d: 0.42, h: 0.58 };
   ctx.add('nightstand-north', lib.nightstand(nN), 0.045, zN - 0.03 - nN.w / 2, Math.PI / 2, { name: 'Nightstand (cream, 2 drawers)', loose: true, follow: 'bed' });
   ctx.add('nightstand-south', lib.nightstand(nS), 0.045, zS + 0.03 + nS.w / 2, Math.PI / 2, { name: 'Nightstand (cream, 2 drawers)', loose: true, follow: 'bed' });
-  ctx.add('pendant', lib.pendant({ drop: 1.3, ceiling: 2.9 }), 0.27, zS + 0.03 + nS.w / 2, 0, { name: 'Cone pendant', loose: true });
-  ctx.add('sconce', lib.wallSconce({ y: 1.25 }), 0.045, zN - 0.03 - nN.w / 2, Math.PI / 2, { name: 'Wall sconce (black)', loose: true, follow: 'bed' });
+  // ⇄ False ceiling 'soft-tray-grid': the pendant hangs from the band (2.91) with the shade at the same height as before
+  const pzS = zS + 0.03 + nS.w / 2, pc = (ceil && ceil.on && ceil.ceilingAt(0.27, pzS)) || 2.9;
+  const pdL = lib.pendant({ drop: 1.3 + (pc - 2.9), ceiling: pc }), scL = lib.wallSconce({ y: 1.25 });   // real models (fixtures.js) + their lamp light / glow in the moods
+  ctx.mood(pdL.moods); ctx.mood(scL.moods);
+  ctx.add('pendant', pdL, 0.27, zS + 0.03 + nS.w / 2, 0, { name: 'Cone pendant', loose: true });
+  ctx.add('sconce', scL, 0.045, zN - 0.03 - nN.w / 2, Math.PI / 2, { name: 'Wall sconce (black)', loose: true, follow: 'bed' });
   // chevron flat-weave rug under the lower two-thirds of the bed (replaces the v1 handloom rug)
   ctx.find(/^(master-handloom|handloom-rug|woven-geometric)/).forEach(ctx.hide);
   const rug = lib.chevronRug({ w: 2.7, l: 2.0 }); rug.obj.position.y = 0.062;   // floor finish top is ≈ 60 mm above 0
@@ -42,7 +47,7 @@ function bedAndBedside(ctx, v1bed) {
 }
 export default {
   id: 'option1',
-  slots: [BED_SLOT],
+  slots: [BED_SLOT, ceilingSlot('soft-tray-grid')],
   ref: 'references/master-bedroom/2026-11-10_wave-slat-headboard-wall.png',
   name: 'Option 1 · TV on toilet-shared wall (east)',
   summary: 'Bed headboard on the west wall as drawn in the floor plan, facing a gaming TV wall on the bathroom-shared east wall (flush smoked-walnut veneer, no fluting). The north side becomes a lounge + work zone: desk, concealed vented mini-fridge, wall cabinets and loft along the north wall, and two compact lounge chairs facing the screen.',
@@ -67,8 +72,10 @@ export default {
     const { lib } = ctx;
     clearV1(ctx);
     const v1bed = placeBedSet(ctx, { cx: 0.03 + 1.11, cz: 3.45, rot: -Math.PI / 2 });
+    // ⇄ False ceiling (owner 2026-11-13, ceiling.js): screen cassette recessed in the east band, projector under the west band
+    const ceil = applyMasterCeiling(ctx, { slots: [cassetteRect(3.2, 3.45, -Math.PI / 2, 2.21)] });
     headboardWall(ctx);
-    bedAndBedside(ctx, v1bed);                 // bed back = front of the slat panel (45 mm off the wall)
+    bedAndBedside(ctx, v1bed, ceil);                 // bed back = front of the slat panel (45 mm off the wall)
     const bed = 'option1/bed';
     clearZones(ctx, [[0, 0.2, 2.75, 2.35], [3.1, ROOM.bathWall[0], 3.658, 5.067], [2.3, 4.5, 3.658, 5.067], [0.4, 4.45, 2.3, 5.067]]);
     // gaming TV wall on the bathroom-shared east wall, facing west
@@ -79,7 +86,7 @@ export default {
     ctx.add('tv-wall', tv, 3.658, 4.153, -Math.PI / 2, { name: 'Gaming TV wall (65″)' });
     ctx.mood(tv.moods);
     // roll-down 100″ screen in front of the TV wall, centred on the bed; projector on the ceiling above the headboard
-    projectorSet(ctx, 3.2, 3.45, -Math.PI / 2, 0.42, 3.45, Math.PI / 2);
+    projectorSet(ctx, 3.2, 3.45, -Math.PI / 2, 0.42, 3.45, Math.PI / 2, 2.21, ceil.on ? { ceiling: ceil.ceilingAt(0.24, 3.45) } : {}, ceil.on ? { ceiling: ceil.screenCeiling } : {});
     airCon(ctx, 0, 4.2, Math.PI / 2);   // west wall, window end above the south bedside: clear of the projector lift (x 0.42, z 3.45)   // projector lens faces the screen (east)
     // north wall: desk + vented mini-fridge + wall cabinets, full-width loft over it all (stops before the entry door)
     const work = lib.workWall({ width: 2.72, deskW: 1.0, fridgeW: 0.62, tallW: 0, depth: 0.55, loft: true, cornerLeft: true });   // wave wall runs into this corner

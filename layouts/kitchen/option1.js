@@ -4,6 +4,8 @@
 // Owner 2026-11-11: switchable kitchen designs on both counters (slot 'design'); the side-by-side fridge stays in every design.
 // Site: east counter = hob under the 1.5 m window (z 2.0–3.5, sill at worktop height, head 2.28) + sink to the south;
 // west counter = prep run z 2.65–5.06; ceiling 3.05 (fascia near the east wall from 2.93).
+import { FRIDGE_MODELS, placeModelFridge } from './fridges.js';
+import { microwaveModel, mixerWithLid } from './appliances.js';
 const FR = { w: 0.912, h: 1.78, d: 0.716 };
 const DESIGNS = [
   { id: 'teak-blue', ref: 'references/kitchen/2026-11-11_teak-raised-panel-blue-octagon-tile-kitchen.png', name: 'Teak raised panel + blue octagon tile',
@@ -31,8 +33,10 @@ const CHIMNEY = [
     search: ['kitchen exhaust fan wall tiles', 'kitchen without chimney window ventilation'] },
 ];
 const FRIDGE = [
-  { id: 'side-by-side', name: 'Double-door (side-by-side) fridge', summary: 'The future fridge: side-by-side 912 × 1780 × 716 (≈ 650 L class) in the reserved bay.', search: ['side by side fridge kitchen cabinet'] },
-  { id: 'single-now', name: 'Current single-door fridge + removable larder', summary: 'Today: the owners\u2019 single-door fridge (provisional 600 × 1600 × 680 — measure it) at the counter end of the bay, and a 300 mm pull-out larder on castors in the rest, finished like the kitchen. On the upgrade the larder rolls out and the side-by-side slides in — no carpentry.', search: ['single door fridge kitchen cabinet filler pull out'] },
+  { id: 'side-by-side', name: 'Fridge 1 · Double-door (side-by-side) fridge', summary: 'The future fridge: side-by-side 912 × 1780 × 716 (≈ 650 L class) in the reserved bay.', search: ['side by side fridge kitchen cabinet'] },
+  { id: 'single-now', name: 'Fridge 2 · Current single-door fridge + removable larder', summary: 'Today: the owners\u2019 single-door fridge (provisional 600 × 1600 × 680 — measure it) at the counter end of the bay, and a 300 mm pull-out larder on castors in the rest, finished like the kitchen. On the upgrade the larder rolls out and the side-by-side slides in — no carpentry.', search: ['single door fridge kitchen cabinet filler pull out'] },
+  // 2026-11-12 owner: real double-door models whose doors open (layouts/kitchen/fridges.js)
+  ...FRIDGE_MODELS.map(({ id, name, summary, search }) => ({ id, name, summary, search })),
 ];
 export default {
   id: 'option1',
@@ -62,24 +66,40 @@ export default {
       if (st) { const k = 0.75 / st.size.x; st.obj.scale.setScalar(k); st.obj.position.y = 0.97;
         ctx.find(/^(four-burner|gas-burner|everyday-cooking|pan-handle)/).forEach(ctx.hide);
         ctx.add('hob', st, 10.28 - 0.04, 2.655, -Math.PI / 2, { name: 'Gas hob 750 × 545 (Gas Stove No.1 by lutz_westerfeld, CC BY 4.0)', loose: true }); } }
+    // owner 2026-11-12 ("use nice crockery items in the kitchen"): 2 worktop groupings with real models, clear of the hob
+    // (z 2.28–3.03), the sink (south end) and the hood: glass kettle + brass pot at the east run's north end, fruit bowl between
+    // the hob and the sink (decor library: Halil Kantarci + Meerschaum Digital, CC BY 4.0; brass pot Poly Haven, CC0)
+    { const L = ctx.lib, T = ctx.THREE, grp = new T.Group(), WT = 0.97;
+      const put = (d, x, z, ry = 0) => { if (!d) return; d.position.set(x, WT, z); d.rotation.y = ry; grp.add(d); };
+      put(L.decor('kettle', { h: 0.25 }), 10.10, 1.86, -Math.PI / 2 - 0.5);
+      put(L.decor('brass_pot', { l: 0.16 }), 10.15, 2.07);
+      if (grp.children.length) ctx.add('worktop-kettle', { obj: grp }, 0, 0, 0, { name: 'Glass kettle (Halil Kantarci, CC BY 4.0) + brass pot (Poly Haven, CC0)', loose: true });
+      const fb = L.decor('fruit_bowl', { l: 0.28 }); if (fb) { const g2 = new T.Group(); fb.position.set(10.07, WT, 3.66); g2.add(fb);
+        ctx.add('worktop-fruit', { obj: g2 }, 0, 0, 0, { name: 'Fruit bowl (Meerschaum Digital, CC BY 4.0)', loose: true }); } }
     // owner microwave (2026-11-11): "HAIVEN Microwave" by strakacher21 (Sketchfab, CC BY 4.0 — credit the author), real size
     // 523 × 312 × 456; on the west (prep) platform near the fridge end (z 2.72–3.24), back 50 mm off the wall, door to the aisle
-    { const t = ctx.lib.model('haiven_microwave'); if (t) { t.obj.position.y = 0.97; ctx.add('microwave', t, 6.885 + 0.05, 4.72, Math.PI / 2, { name: 'Microwave 523 × 312 (HAIVEN by strakacher21, CC BY 4.0)', loose: true }); } }
+    // 2026-11-12 owner ("choose better ones, which open"): stainless / black-glass microwave with a working door (MustafaYerebasmaz, CC BY 4.0);
+    // the owners' HAIVEN model stays as the fallback (file kept)
+    { const n = microwaveModel(ctx);
+      if (n) { n.obj.position.y = 0.97; ctx.add('microwave', n, 6.885 + 0.05, 4.72, Math.PI / 2, { name: 'Microwave 549 × 342 × 488, door opens (Microwave Oven by MustafaYerebasmaz, CC BY 4.0)', loose: true }); }
+      else { const t = ctx.lib.model('haiven_microwave'); if (t) { t.obj.position.y = 0.97; ctx.add('microwave', t, 6.885 + 0.05, 4.72, Math.PI / 2, { name: 'Microwave 523 × 312 (HAIVEN by strakacher21, CC BY 4.0)', loose: true }); } } }
     // owner mixer grinder (2026-11-11): "Mixer grinder machine from India" by ASHISH / 3dmodelsmith (Sketchfab, CC BY 4.0), re-assembled
     // (jar on the base, two jars beside it) on the west platform between the pantry jars and the chopping board (z ≈ 3.9–4.45);
     // the three v1 brass-lidded pantry jars shift 0.42 m south to make room
-    { const t = ctx.lib.mixerGrinder(); if (t) { t.obj.position.y = 0.97;
+    { const t = mixerWithLid(ctx); if (t) { t.obj.position.y = 0.97;   // main jar lid lifts off (slide mover)
         ctx.add('mixer-grinder', t, 6.885 + 0.05, 4.11, Math.PI / 2, { name: 'Mixer grinder (ASHISH / 3dmodelsmith, CC BY 4.0)', loose: true }); } }
     // west platform zoning (owner 2026-11-11: "not organised well"), south corner → fridge, everything on one back line:
     // appliance zone (microwave 8 cm off the corner, mixer grinder, each on its own switch plate) · prep zone (board centred,
     // knife block / bowl at the back) · fridge landing zone (front kept clear; the three pantry jars in a row against the wall)
     ctx.rigid(ctx.find(/^(indian-pantry|pantry-jar)/), { x: 7.21, z: 4.33 }, { x: 7.005, z: 2.95 }, 0);
     ctx.rigid(ctx.find(/^teak-chopping/), { x: 7.265, z: 3.485 }, { x: 7.265, z: 3.44 }, 0);
-    if (ctx.slot('fridge') === 'single-now') {
+    const fv = FRIDGE_MODELS.find(f => f.id === ctx.slot('fridge'));
+    if (fv && placeModelFridge(ctx, fv, d)) { /* model fridge with opening doors + bay fillers */ }
+    else if (ctx.slot('fridge') === 'single-now') {
       ctx.add('fridge', ctx.lib.fridgeSingleDoor({ w: 0.6, h: 1.6, d: 0.68 }), 6.9, zSouth - 0.3, Math.PI / 2, { name: 'Current single-door refrigerator (provisional 600 × 1600)', loose: true });
       ctx.add('larder', ctx.lib.larderPullout({ w: 0.3, h: 1.78, d: 0.6, style: d }), 6.885, 1.83, Math.PI / 2, { name: 'Pull-out larder on castors (removable for the double-door fridge)', loose: true });
     } else {   // owner model (2026-11-11, jerovdl zip): one static mesh, fitted to 912 × 1780 × 716; the built fridge stays as fallback
-      const fm = ctx.lib.model('fridge_sbs');
+      const fm = /[?&]fridgefallback=1/.test(location.search) ? null : ctx.lib.model('fridge_sbs');   // test param: show the built fallback (deploy has no owner file)
       if (fm) { fm.obj.scale.set(FR.w / fm.size.x, FR.h / fm.size.y, FR.d / fm.size.z); ctx.add('fridge', fm, 6.9, zSouth - FR.w / 2, Math.PI / 2, { name: 'Side-by-side refrigerator 912 × 1780 (owner model)', loose: true }); }
       else ctx.add('fridge', ctx.lib.fridgeSideBySide(FR), 6.9, zSouth - FR.w / 2, Math.PI / 2, { name: 'Side-by-side refrigerator (912 × 1780)', loose: true });
     }

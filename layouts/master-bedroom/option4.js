@@ -4,11 +4,12 @@
 // cane / diamond weave, brass, block print, Indian art.
 import { clearV1, BED_SET, clearZones } from './common.js';
 import { BED, PALETTE, V1_BEDSIDE, projectorSet, airCon, masterBed, BED_SLOT } from './style.js';
+import { applyMasterCeiling, ceilingSlot, cassetteRect } from './ceiling.js';
 
 const HEAD = 4.905 - 0.012;      // front of the Mughal bed-wall frame
 export default {
   id: 'option4',
-  slots: [BED_SLOT],
+  slots: [BED_SLOT, ceilingSlot('current')],
   ref: 'references/master-bedroom/2026-11-10_teak-heritage-drums-tv-wall.png',
   name: 'Option 4 · Teak heritage (whole room)',
   summary: 'The Teak heritage TV wall carried round the whole room: off-white walls, dark teak, cane and diamond weave, brass and Indian art. North: the full-width heritage TV wall (drums, bead chain, woven console, teak beam, high shelf + block-print panel over the door zone). East: teak skirting and dado rail, the hidden walk-in door as a teak panelled door with a cane inset and brass ring pull, a carved teak jharokha arch with a brass diya, a pichwai painting over a teak shelf of brass lotas and an urli. West (beside the bed): teak panelled wainscot with woven insets, three miniature paintings, a brass bell reading sconce. South: ivory-and-brass Mughal multifoil bed wall. Ceiling: three teak beams on brackets (east–west, clear of the projector screen and its beam). Hand-woven dhurrie rug, rust storage bench, brass jaali lantern over the bed.',
@@ -58,10 +59,20 @@ export default {
     const rug = lib.dhurrieRug({ w: 2.4, l: 2.0 }); rug.obj.position.y = 0.062;
     ctx.add('rug', rug, Math.max(XBc, 0.08 + 1.2), HEAD - 0.6, Math.PI, { name: 'Hand-woven dhurrie (rust / indigo / ochre)', loose: true, follow: 'bed' });
     // ceiling: teak beams east–west, clear of the screen cassette, the projector and its beam; AC between two of them
-    const beams = lib.heritageBeams({ width: 3.658, zs: [1.4, 2.4, 3.95] });
-    ctx.add('ceiling-beams', beams, 0, 0, 0, { name: 'Teak ceiling beams' });
-    ctx.add('lantern', lib.brassLantern({ ceiling: 2.85, drop: 0.25 }), 0.6, 2.9, 0, { name: 'Brass jaali lantern (west of the projector beam)' });
-    projectorSet(ctx, gw.tvCx, 0.2 + gw.screenZ, 0, gw.tvCx, HEAD - 0.5, Math.PI, 2.21, { ceiling: 2.82 });
+    // ⇄ False ceiling (owner 2026-11-13, ceiling.js; default here = the teak beams). With the soft tray the beams are left out
+    // (they would cut across the tray and its grooved field), the lantern hangs from the west band and the projector moves
+    // 0.5 m north so its hatch sits fully in the grooved field (throw ≈ 3.2 m instead of 3.7 m)
+    const ceil = applyMasterCeiling(ctx, { slots: [cassetteRect(gw.tvCx, 0.2 + gw.screenZ, 0, 2.21)] });
+    if (!ceil.on) {
+      const beams = lib.heritageBeams({ width: 3.658, zs: [1.4, 2.4, 3.95] });
+      ctx.add('ceiling-beams', beams, 0, 0, 0, { name: 'Teak ceiling beams' });
+    }
+    // tray: the lantern hangs from the west band over the bed (x 0.42, z 4.15) — at z 2.9 it would hang 0.15 m in front of the AC
+    const LX = ceil.on ? 0.42 : 0.6, LZ = ceil.on ? 4.15 : 2.9, lc = ceil.on ? ceil.ceilingAt(LX, LZ) : 2.85;
+    const lanL = lib.brassLantern({ ceiling: lc, drop: 0.25 + (lc - 2.85) }); ctx.mood(lanL.moods);   // real model (Poly Haven brass diya lantern) when loaded
+    ctx.add('lantern', lanL, LX, LZ, 0, { name: 'Brass diya lantern (Poly Haven, CC0) · west of the projector beam' });
+    const PZ = ceil.on ? Math.min(HEAD - 0.5, 3.88) : HEAD - 0.5;
+    projectorSet(ctx, gw.tvCx, 0.2 + gw.screenZ, 0, gw.tvCx, PZ, Math.PI, 2.21, ceil.on ? { ceiling: ceil.ceilingAt(gw.tvCx, PZ + 0.18), drop: 0.42 } : { ceiling: 2.82 }, ceil.on ? { ceiling: ceil.screenCeiling } : {});
     airCon(ctx, 0, 3.0, Math.PI / 2);   // west wall, between the beams at 2.4 and 3.95
     return { bed: 'option4/bed', ignore: '^master-bedroom/(compact|bedside|linen-shade|handloom|woven|master-handloom|master-small)', view: { from: [XBc, HEAD - 0.3], to: [gw.tvCx, 0.3] }, screen: { from: [XBc, HEAD - 0.3], to: [gw.tvCx, 0.7] } };
   },

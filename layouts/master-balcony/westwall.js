@@ -155,14 +155,26 @@ export function buildWestWall(ctx) {
   }
 
   // ---------- decor helpers ----------
+  // decor library (owner 2026-11-12: real models instead of the drawn plants / vases / books): `real` puts a model with its base
+  // centre at (x, y, z), front to the balcony (+x → ry π/2), fitted in fit = [x depth, height, z width] (squash: plants may
+  // flatten); every helper below keeps its drawn version as the fallback when the model is not loaded
+  const real = (root, key, x, y, z, fit, { squash = false, ry = 0, hang = false } = {}) => {
+    const d = L.decor && L.decor(key, { fit, squash, ry: Math.PI / 2 + ry }); if (!d) return false;
+    const h = new T.Box3().setFromObject(d).getSize(new T.Vector3()).y;
+    d.position.set(x, hang ? y - h : y, z); d.userData.h = h; root.add(d); return d; };
+  let lastPot = null;
   const heart = (() => { const s = new T.Shape(); s.moveTo(0, 0); s.bezierCurveTo(0.55, 0.25, 0.6, 0.85, 0.08, 1.0); s.quadraticCurveTo(0, 0.95, -0.08, 1.0); s.bezierCurveTo(-0.6, 0.85, -0.55, 0.25, 0, 0); return new T.ShapeGeometry(s, 6); })();
   const leafMesh = (size, m, x, y, z, rx, ry, rz) => { const l = new T.Mesh(heart, m); l.scale.setScalar(size); l.position.set(x, y, z); l.rotation.set(rx, ry, rz, 'YXZ'); return l; };
   function pothos(root, x, y, z, r, n, size) {
+    if (lastPot && lastPot.x === x && lastPot.z === z) { const P = lastPot; lastPot = null;
+      const w = Math.min(0.19, P.r * 2 + r * 1.4);
+      if (real(root, 'pothos_pot', x, P.y, z, [Math.min(w, 0.19), P.h + r * 1.6, w], { squash: true, ry: rnd() * 6 })) { P.meshes.forEach(m => m.removeFromParent()); return; } }
     for (let k = 0; k < n; k++) { const a = rnd() * Math.PI * 2, rr = r * Math.sqrt(rnd());
       root.add(leafMesh(size * (0.75 + 0.5 * rnd()), k % 3 ? LEAF2 : LEAF, x + Math.cos(a) * rr, y + rnd() * r * 0.7, z + Math.sin(a) * rr, -0.5 - rnd() * 0.8, -a - Math.PI / 2, (rnd() - 0.5) * 0.6)); }
   }
   // trailing vine: from the pot rim (x, y, z) over to zHang (past the shelf ends) and down `len`, 4–7 cm off the plaster
   function vine(root, x, y, z, zHang, len) {
+    if (real(root, len > 0.6 ? 'pothos_trail' : 'pothos_trail_b', 0.115, y + 0.02, zHang, [0.10, len + 0.04, 0.17], { squash: true, hang: true, ry: (rnd() - 0.5) * 0.6 })) return;
     const n = Math.round(len / 0.05), pts = [new T.Vector3(x, y, z), new T.Vector3((x + 0.06) / 2, y + 0.01, (z + zHang) / 2)];
     for (let k = 0; k <= n; k++) { const t = k / n; pts.push(new T.Vector3(0.06 + Math.sin(k * 0.9) * 0.012, y - 0.03 - t * len, zHang + Math.sin(k * 0.6) * 0.015)); }
     root.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), n * 3, 0.0018, 4), LEAF));
@@ -170,6 +182,8 @@ export function buildWestWall(ctx) {
   }
   // Boston fern: arching fronds with paired pinnae, one BufferGeometry per fern
   function fern(root, x, y, z, h, n, maxR = 9) {
+    // real fern (Poly Haven fern_02), no wider than the drawn one: x stays in front of the wall finish (x ≥ 0.045)
+    if (real(root, 'fern', x, y - 0.01, z, [Math.min(2 * (x - 0.05), h * 2.2), h * 1.05, h * 2.4], { squash: true, ry: rnd() * 6 })) return;
     const pos = [], idx = [], up = new T.Vector3(0, 1, 0);
     for (let f = 0; f < n; f++) {
       const az = (f / n) * Math.PI * 2 + rnd() * 0.5, el = 0.75 + rnd() * 0.65, Lf = h * (0.9 + rnd() * 0.5), droop = 0.55 + rnd() * 0.3;
@@ -191,13 +205,15 @@ export function buildWestWall(ctx) {
     const pa = geo.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getX(i) < 0.045) pa.setX(i, 0.045 + (0.045 - pa.getX(i)) * 0.15);
     root.add(new T.Mesh(geo, FERN));
   }
-  const whitePot = (root, x, y, z, r, h, m = MATTE) => { root.add(at(lathe([[0, 0], [r * 0.82, 0], [r, h * 0.85], [r * 1.02, h], [r * 0.9, h], [0, h * 0.95]], m), x, y, z)); root.add(cyl(r * 0.9, r * 0.9, 0.004, SOIL, x, y + h * 0.9, z, 20)); return y + h * 0.92; };
+  const whitePot = (root, x, y, z, r, h, m = MATTE) => { const n0 = root.children.length; root.add(at(lathe([[0, 0], [r * 0.82, 0], [r, h * 0.85], [r * 1.02, h], [r * 0.9, h], [0, h * 0.95]], m), x, y, z)); root.add(cyl(r * 0.9, r * 0.9, 0.004, SOIL, x, y + h * 0.9, z, 20)); lastPot = { x, y, z, r, h, meshes: root.children.slice(n0) }; return y + h * 0.92; };
   const donut = (root, x, y, z, R2, r2) => { const t = new T.Mesh(new T.TorusGeometry(R2, r2, 20, 40), CERAMIC); t.rotation.y = Math.PI / 2; t.position.set(x, y + R2 + r2, z); root.add(t); root.add(cyl(r2 * 0.8, r2 * 0.9, 0.012, CERAMIC, x, y, z, 16)); root.add(cyl(0.013, 0.016, 0.03, CERAMIC, x, y + 2 * (R2 + r2) - 0.008, z, 14)); };
-  const bottle = (root, x, y, z, s = 1) => root.add(at(lathe([[0, 0], [0.04 * s, 0], [0.052 * s, 0.05 * s], [0.05 * s, 0.10 * s], [0.03 * s, 0.13 * s], [0.016 * s, 0.15 * s], [0.018 * s, 0.17 * s], [0, 0.17 * s]].map(([a, b]) => [a, b]), CERAMIC), x, y, z));
-  const diffuser = (root, x, y, z) => { root.add(cyl(0.028, 0.03, 0.085, AMBER, x, y, z, 18)); root.add(cyl(0.008, 0.012, 0.02, AMBER, x, y + 0.085, z, 10));
+  const bottle = (root, x, y, z, s = 1) => real(root, 'vase_bottle', x, y, z, [0.105 * s, 0.17 * s, 0.105 * s]) || root.add(at(lathe([[0, 0], [0.04 * s, 0], [0.052 * s, 0.05 * s], [0.05 * s, 0.10 * s], [0.03 * s, 0.13 * s], [0.016 * s, 0.15 * s], [0.018 * s, 0.17 * s], [0, 0.17 * s]].map(([a, b]) => [a, b]), CERAMIC), x, y, z));
+  const diffuser = (root, x, y, z) => { if (real(root, 'reed_diffuser', x, y, z, [0.07, 0.34, 0.07])) return; root.add(cyl(0.028, 0.03, 0.085, AMBER, x, y, z, 18)); root.add(cyl(0.008, 0.012, 0.02, AMBER, x, y + 0.085, z, 10));
     for (let k = 0; k < 7; k++) { const a = k * 0.9, t = 0.12 + rnd() * 0.12, h = 0.23 + rnd() * 0.04, s = new T.Mesh(new T.CylinderGeometry(0.0018, 0.0018, h, 5), REED);
       s.position.set(x + Math.cos(a) * Math.sin(t) * h / 2, y + 0.09 + Math.cos(t) * h / 2, z + Math.sin(a) * Math.sin(t) * h / 2); s.rotation.set(Math.sin(a) * t, 0, -Math.cos(a) * t); root.add(s); } };
-  const books = (root, x, y, z, list) => { let yy = y; for (const [w, d, h, m, r] of list) { const b = wbox(x - d / 2, x + d / 2, yy, yy + h, z - w / 2, z + w / 2, m); b.rotation.y = r || 0; root.add(b); yy += h; } return yy; };
+  const books = (root, x, y, z, list) => { const ht = list.reduce((a, b) => a + b[2], 0), wz = Math.max(...list.map(b => b[0])), dx = Math.max(...list.map(b => b[1]));
+    const rb = real(root, 'books_flat', x, y, z, [dx, ht, wz], { ry: dx > wz ? -Math.PI / 2 : 0 }); if (rb) return y + rb.userData.h;
+    let yy = y; for (const [w, d, h, m, r] of list) { const b = wbox(x - d / 2, x + d / 2, yy, yy + h, z - w / 2, z + w / 2, m); b.rotation.y = r || 0; root.add(b); yy += h; } return yy; };
   // framed print leaning on the plaster: local frame (x along the wall, facing +z) → rotation.y π/2 → faces east
   const frame = (root, x, y, z, w, h) => { const f = G(), ft = 0.016, d = 0.018;
     f.add(L.box(w, ft, d, WALNUT, 0, 0, 0)); f.add(L.box(w, ft, d, WALNUT, 0, h - ft, 0)); f.add(L.box(ft, h - 2 * ft, d, WALNUT, -w / 2 + ft / 2, ft, 0)); f.add(L.box(ft, h - 2 * ft, d, WALNUT, w / 2 - ft / 2, ft, 0));

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Candeur Crescent 3302 – Walkthrough</title>
 <style>
   :root{--bg:#14161a;--panel:#1d2026;--line:#2c313a;--fg:#e8e6e1;--mute:#9aa0aa;--acc:#e0a24a}
@@ -19,6 +19,9 @@
   .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
   .rooms button{width:100%;text-align:left;display:flex;justify-content:space-between;margin-bottom:4px}
   .rooms span{color:var(--mute)} .rooms button.on span{color:#333}
+  #printBox{position:fixed;left:262px;top:12px;z-index:6;background:rgba(29,32,38,.94);border:1px solid var(--line);border-radius:8px;font:12px system-ui,sans-serif;color:var(--fg);max-width:230px}
+  #printBox summary{cursor:pointer;padding:6px 10px;font-weight:600;list-style:none} #printBox summary::-webkit-details-marker{display:none}
+  #printBox .pb{display:flex;flex-direction:column;gap:5px;padding:0 10px 10px} #printBox button{text-align:left} #printBox small{color:var(--mute)}
   #hud{position:fixed;right:12px;top:12px;background:rgba(29,32,38,.92);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-width:290px;z-index:5}
   #hud b{color:var(--acc)}
   #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(29,32,38,.92);border:1px solid var(--line);border-radius:8px;padding:8px 14px;z-index:5;color:var(--mute);text-align:center;max-width:70vw}
@@ -27,6 +30,13 @@
   .lbl{position:fixed;pointer-events:none;transform:translate(-50%,-50%);background:rgba(15,17,20,.82);color:#fff;padding:2px 6px;border-radius:4px;font-size:12px;white-space:nowrap;z-index:4;border:1px solid #444}
   .lbl.clr{background:#e0a24a;color:#111;border-color:#e0a24a;font-weight:600}
   .lbl.clr.tight{background:#d9534f;border-color:#d9534f;color:#fff}
+  #msBar{position:fixed;left:50%;top:12px;transform:translateX(-50%);display:none;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:min(760px,calc(100vw - 32px));background:rgba(20,22,26,.92);border:1px solid #444;border-radius:10px;padding:8px 10px;z-index:6;font-size:13px}
+  #msBar button{opacity:.5;background:transparent}#msBar button.on{opacity:1;background:rgba(255,255,255,.08);color:#fff}
+  #msBar button.w.on{border-color:#d08a3c;color:#f0b26b}#msBar button.f.on{border-color:#45b3e0;color:#7fd0f2}#msBar button.g.on{border-color:#7ee08a;color:#a5f0ae}
+  #msArea{flex-basis:100%;text-align:center;font-size:12px;color:#ddd}#msArea .msfree{color:#a5f0ae}
+  .lbl.ms{white-space:pre;text-align:center;font-size:11px;line-height:1.25;padding:1px 5px}
+  .lbl.mswood{border-color:#d08a3c}.lbl.msfurn{border-color:#45b3e0}.lbl.msroom{background:#fff;color:#111;border-color:#fff;font-weight:600}
+  .lbl.msgap{background:#2e7d3a;border-color:#7ee08a;font-weight:600}.lbl.msgap.tight{background:#d9534f;border-color:#ff5a52}
   .lbl.room{font-size:11px;border-color:var(--acc);white-space:pre;text-align:center;padding:1px 5px}
   #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff8;display:none;z-index:4}
   #hint{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);background:rgba(15,17,20,.8);color:#fff;padding:4px 10px;border-radius:6px;font-size:13px;display:none;z-index:4;pointer-events:none}
@@ -67,6 +77,22 @@
   #cList .c{border-top:1px solid var(--line);padding:6px 0;font-size:12px} #cList .c b{color:var(--acc)} #cList .c.done{opacity:.55}
   #cList .c .rep{margin-top:3px;padding:4px 6px;background:#262a32;border-left:2px solid var(--acc);border-radius:4px}
   #cList .c .row{margin:4px 0 0} #cList .c button{padding:2px 6px;font-size:11px}
+  /* mobile touch walk (only with body.touch, set by app.js on phones / tablets) */
+  #touchUI{display:none}
+  body.touch #side,body.touch #printBox,body.touch #hud,body.touch #msg,body.touch #hint,body.touch #projSwitch,body.touch #designBar,body.touch #msBar,body.touch #pickTip,body.touch #dragTip,body.touch #cBox,body.touch .lbl{display:none!important}
+  body.touch,body.touch #c{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body.touch #touchUI{display:block}
+  body.touch #compass{width:64px;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));bottom:auto}
+  body.touch #compass svg{width:64px;height:64px} body.touch #compass .face{font-size:11px}
+  #tJoy{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(20,22,26,.35);border:2px solid rgba(255,255,255,.35);z-index:8;touch-action:none}
+  #tKnob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 2px 8px #0006;pointer-events:none}
+  #tAct{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;padding:0;z-index:8;touch-action:manipulation;color:#fff}
+  #tAct span{width:76px;height:76px;border-radius:50%;background:rgba(224,162,74,.92);color:#111;font-size:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px #0007}
+  #tAct small{max-width:44vw;background:rgba(15,17,20,.82);border-radius:6px;padding:2px 8px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tFull{position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;background:rgba(20,22,26,.6);border:1px solid rgba(255,255,255,.3);z-index:8}
+  #tHelp{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(15,17,20,.85);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;text-align:center;line-height:1.5;z-index:8;pointer-events:none;transition:opacity .6s;max-width:calc(100vw - 150px)}
+  #tHelp.gone{opacity:0}
+  @media (orientation:landscape) and (max-height:500px){#tJoy{width:120px;height:120px;left:calc(18px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom))}#tAct{bottom:calc(20px + env(safe-area-inset-bottom))}#tAct span{width:64px;height:64px;font-size:28px}}
   kbd{background:#2a2e36;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 </style>
 </head>
@@ -105,7 +131,7 @@
   <div id="layoutBox"></div>
   <div class="sec">Show</div>
   <div class="row">
-    <button id="tFurn" class="on" title="Off = interior design only (no loose furniture, appliances or decor)">Furniture &amp; appliances</button><button id="tCut" class="on">Cutaway walls</button><button id="tHide" title="Room view: click walls (or wall units) to hide them · or point and press H">Hide walls</button><button id="tShowWalls" title="Bring back every wall you hid">Show walls</button><button id="tCeil">Ceilings</button><button id="tExt">Skyline</button><button id="tDim">Dimensions &amp; clearances</button>
+    <button id="tFurn" class="on" title="Off = interior design only (no loose furniture, appliances or decor)">Furniture &amp; appliances</button><button id="tCut" class="on">Cutaway walls</button><button id="tHide" title="Room view: click walls (or wall units) to hide them · or point and press H">Hide walls</button><button id="tShowWalls" title="Bring back every wall you hid">Show walls</button><button id="tCeil">Ceilings</button><button id="tExt">Skyline</button><button id="tDim">Dimensions &amp; clearances</button><button id="tMeasure" title="Room size, every woodwork / furniture size (W × D × H), the gaps between them and the free floor left — key T">📏 Measure (T)</button>
   </div>
   <div class="sec">Lighting</div>
   <div class="row">
@@ -132,7 +158,12 @@
   </div>
   <small>Edits auto-save in this browser. “Save layout” downloads a JSON file you can keep.</small>
 </div>
+<details id="printBox"><summary title="3D-print miniature of the flat (current design), 250 mm long side, binary STL in mm">&#9881; 3D print files</summary><div class="pb">
+  <button data-print="floor_base">Download 1: floor_base.stl</button><button data-print="walls">Download 2: walls.stl</button>
+  <button data-print="doors_windows">Download 3: doors_windows.stl</button><button data-print="furniture">Download 4: furniture.stl</button>
+  <button data-print="preview">Show / hide assembled preview</button><small>Y is up in the files: rotate 90° about X in the slicer. The preview stands east of the balconies.</small></div></details>
 <div id="hud"></div>
+<div id="msBar"><span class="msT">📏 <span id="msRoom"></span></span><button data-k="room">Room</button><button data-k="wood" class="w">Woodwork</button><button data-k="furn" class="f">Furniture</button><button data-k="gaps" class="g">Gaps</button><button data-k="unit">feet</button><button data-k="off" title="T">✕</button><div id="msArea"></div></div>
 <div id="cBox"><div class="ttl">Comment on <span id="cWhat"></span></div><textarea id="cText" rows="5" maxlength="4000" placeholder="What should change? e.g. make this sofa a 3-seater in beige, move it 20 cm left…"></textarea>
   <div class="row"><button id="cSave" class="on">Save comment</button><button id="cCancel">Cancel</button></div><small>A screenshot of your current view is saved with the comment.</small></div>
 <div id="msg">Loading…</div>

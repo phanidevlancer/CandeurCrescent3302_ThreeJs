@@ -8,6 +8,7 @@
 // owner 2026-11-11 ("same rule with bedroom1"): the model takes EXACTLY the v1 bed's size and place — overall footprint of the v1
 // bed-only parts (teak frame + ivory / cream bedding; measured at runtime, ≈ x 7.905–9.655 × z −6.78…−4.62 = 1.75 × 2.16 m), head
 // against the south (fluted panel) wall, foot to the north; y is scaled so the duvet top matches the v1 bed's (ray-cast at its centre).
+import { ROOM_ACS, addRoomAC } from '../aircon.js';
 const FLOOR = 0.056;              // bedroom 1 floor finish top (ray-cast)
 const CX = 8.78;
 export default {
@@ -18,12 +19,16 @@ export default {
   search: ['sage green bedroom oak fluted headboard', 'low platform bed cream sage bedding', 'cane wardrobe sage bedroom'],
   facts: [
     ['Bed', '"Bed 01" by 5th Dimension (Sketchfab, CC BY 4.0): base, mattress, pillows, duvet only; scaled to exactly the v1 bed: 1.75 × 2.16 m overall, mattress top 0.63 m, same place'],
-    ['Bedside tables', '"Wooden bedside table" by Manuel López (Sketchfab, CC BY 4.0), 3 drawers, scaled to the old nightstands: left 0.36 × 0.40 m, right 0.42 × 0.40 m, top 0.59 m; the book, vase, bowl and plant stay on the tops'],
+    ['Bedside tables', '"Wooden bedside table" by Manuel López (Sketchfab, CC BY 4.0), 3 drawers, scaled to the old nightstands: left 0.36 × 0.40 m, right 0.42 × 0.40 m, top 0.59 m'],
+    ['Bedside decor', 'book stack + white jug vase (left, Ren Viro Store CC BY 4.0 / Poly Haven CC0), white bowl (H0ndred, CC BY 4.0) + potted plant (right) — the v1 book, vase + branch and bowl replaced in place'],
     ['Kept', 'oak fluted headboard panel, prints, sconces, rug, wardrobe, curtains'],
     ['Removed', 'the whole v1 bed (frame, mattress, bedding) and the green throw, euro shams and lumbar cushion (owner)'],
     ['Clearance', 'unchanged from the original bed (same footprint): 1.75 m between the nightstands (1.80 m gap)'],
+    ['AC', ROOM_ACS['Bedroom 1'].fact],
   ],
   apply(ctx) {
+    // owner 2026-11-12: split AC (owners' model) — same spot in every design of this room, see layouts/aircon.js
+    addRoomAC(ctx);
     const v1 = ctx.one('bedroom-1#0');
     if (!v1) return {};
     const bm = ctx.lib.model('bed1_bed01'); if (!bm) return {};
@@ -64,6 +69,22 @@ export default {
       // back face on the fluted-panel side (v1 max z), drawer front north (ry π = south wall)
       ctx.add('nightstand-' + side, tm, (nb.min.x + nb.max.x) / 2, nb.max.z, Math.PI, { name: 'Bedside table, ' + side + ' ("Wooden bedside table" by Manuel López, CC BY 4.0)', loose: true });
     });
+    // owner 2026-11-12 ("the decor on the bedside tables looks really ugly"; "replace the existing book and vase only"): the v1
+    // book slab, terracotta vase + bare branch and the ivory bowl are replaced IN PLACE by real models (decor library) inside
+    // the 0.36 / 0.42 × 0.376 m tops (y 0.59), clear of the fluted panel (front z −4.563) and the bed (x 7.905 / 9.655);
+    // the right table's potted plant (plant#21) is already the Poly Haven model and stays
+    const nsL = ctx.one('approved-b1-nightstand#0'); if (nsL) ctx.suppress(nsL, /Ivory cotton/);
+    ['dried-branch#0', 'handmade-ceramic#0', 'vase-neck#0'].forEach(id => { const g = ctx.one(id); if (g) ctx.hide(g); });
+    const TOP = 0.59, L = ctx.lib, deco = { left: [], right: [] };
+    const put = (side, d, x, z, ry = 0) => { if (!d) return; d.position.set(x, TOP, z); d.rotation.y = ry; deco[side].push(d); };
+    // left table (x 7.526–7.885): the v1 book (x 7.69–7.83, z −4.79…−4.68) → a stack of 2–3 pale books; the vase + branch
+    // (x 7.56–7.73) → white ceramic jug vase at the back corner
+    put('left', L.decor('books_flat', { l: 0.2, fit: [0.2, 0.07, 0.2] }), 7.745, -4.78, 0.15);
+    put('left', L.decor('vase_jug', { h: 0.2 }), 7.61, -4.66, -0.6);
+    // right table: the ivory bowl and the small potted plant are swapped in place for every design by app.js upgradeV1Decor
+    // (layouts/decor-v1.js: white ceramic bowl, real potted plant)
+    for (const [side, list] of Object.entries(deco)) { if (!list.length) continue; const grp = new T.Group(); list.forEach(d => grp.add(d));
+      ctx.add('bedside-decor-' + side, { obj: grp }, 0, 0, 0, { name: side === 'left' ? 'Bedside decor, left (books: Ren Viro Store, CC BY 4.0; jug vase: Poly Haven, CC0)' : 'Bedside decor, right', loose: true }); }
     return { bed: 'bed' };
   },
 };

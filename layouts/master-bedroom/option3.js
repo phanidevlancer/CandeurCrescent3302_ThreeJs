@@ -1,8 +1,23 @@
 // Option 3 — designed from scratch (owner brief 2026-11-10): gaming media wall on the NORTH wall (shared with Hall 1),
 // bed with its back to the balcony sliders on a free-standing upholstered headboard wall, decorative east wall that hides
 // the walk-in, soft upholstered west wall, slatted ceiling canopy hiding the projector lift, 6×7 bed, cozy layered light.
+import { buildMiniFridge, MINI_FRIDGES } from './minifridge.js';
 import { clearV1, BED_SET, clearZones } from './common.js';
 import { BED, PALETTE, V1_BEDSIDE, projectorSet, rug , airCon, masterBed, BED_SLOT } from './style.js';
+import { buildSideWalls, SIDE_REF } from './sidewalls.js';
+import { applyMasterCeiling, ceilingSlot, cassetteRect } from './ceiling.js';
+
+// ⇄ Side walls (east + west). owner 2026-11-12: "add this as a design option for my master bedroom side walls"
+const SIDE_WALLS = [
+  { id: 'current', name: 'Oatmeal panels + linen wainscot (as before)', summary: 'East: oatmeal lacquer panels with the invisible push-to-open walk-in door, a backlit clay-plaster arch and art with a picture light. West: upholstered linen channel wainscot to 1.12 m with an oak rail, warm plaster above, two framed prints.', search: ['hidden door wall panelling bedroom', 'upholstered wainscot bedroom wall'] },
+  { id: 'terracotta-panels', ref: SIDE_REF, name: 'Terracotta moulded panels + white field, Pichwai prints, brass sconce',
+    summary: 'Both side walls in the reference look: terracotta-rust painted moulded panels (raised stile-and-rail grid with a slim bead in every field, short bottom row, three tall rows to the ceiling) and greige skirting. West wall (bed side): panel strips at both ends and a plain white field in the middle with two framed Pichwai prints (night garden with a white cow, blush grove with cows) under the AC; a brass swing-arm sconce with a white drum shade and a black switch plate on the panels beside the pillows. East wall: one continuous terracotta panel wall with the walk-in door HIDDEN in it — its edges run down the centre of two stiles, every stile carries the same fine centre line, the rails and beads continue across, no handle (push-to-open); it opens into the closet.',
+    search: ['terracotta wall panel moulding bedroom', 'rust red wall panelling vertical rectangles', 'pichwai painting bedroom wall', 'brass swing arm wall sconce white shade bedroom', 'hidden door wall panelling', 'coral painted wainscoting full height'] },
+  // owner 2026-11-12: "create another sidewall variation to match the beige colour" (of the Beige S-curve TV wall)
+  { id: 'beige-panels', ref: SIDE_REF, name: 'Beige moulded panels + ivory field (matches the Beige S-curve)',
+    summary: 'The terracotta-panel design in the beige of the Beige S-curve TV wall: the same moulded panels (raised stile-and-rail grid, slim bead in every field) in beige plaster, beige skirting; west wall with a warm-ivory field, the two framed Pichwai prints (night garden + a sand-toned grove) under the AC and the brass drum-shade sconce by the pillows; east wall one continuous beige panel wall with the walk-in door hidden in it (seams down two stiles, push-to-open, no handle).',
+    search: ['beige wall panel moulding bedroom', 'beige wainscoting full height bedroom', 'hidden door wall panelling beige', 'neutral moulded wall panels brass sconce', 'pichwai art beige bedroom'] },
+];
 
 const X = 1.55;                 // TV / screen axis
 const XB = 1.45;                // bed axis (10 cm west of the TV axis: keeps a 1.1 m route to the balcony slider east of the bed)
@@ -38,7 +53,7 @@ export default {
   variantLabel: 'Bed wall',
   variantAnchor: [1.9, 2.45, 4.75],            // ⇄ icon on the balcony (bed) wall
   // second switchable element: the gaming TV wall's backdrop (owner: "I might have multiple TV wall ideas")
-  slots: [BED_SLOT, { id: 'tvwall', label: 'TV wall', default: 'beige-wave-study', anchor: [1.55, 2.35, 0.45], variants: [
+  slots: [BED_SLOT, ceilingSlot('soft-tray-grid'), { id: 'sidewalls', label: 'Side walls', default: 'current', anchor: [0.15, 2.45, 1.45], variants: SIDE_WALLS }, { id: 'tvwall', label: 'TV wall', default: 'beige-wave-study', anchor: [1.55, 2.35, 0.45], variants: [
     { id: 'acoustic', name: 'Charcoal acoustic slats + hexagons', summary: 'Charcoal felt and micro-slat acoustic backdrop, LED channels at both edges, hexagon acoustic tiles; sync lights follow the game.', search: ['gaming TV wall acoustic panel', 'hexagon acoustic panel gaming wall', 'charcoal slat wall TV unit'] },
     { id: 'stone', name: 'Dark stone slab + walnut fins', summary: 'Book-matched dark veined stone slab behind the TV with walnut fins on both sides and sync-lit LED reveals.', search: ['dark marble TV wall walnut', 'stone slab TV wall LED', 'luxury TV wall gaming setup'] },
     { id: 'green-arch', ref: 'references/master-bedroom/2026-11-10_green-arch-gaming-tv-wall.png', name: 'Forest green arches + oak slats', summary: 'Owner reference (references/master-bedroom/2026-11-10_green-arch-gaming-tv-wall.png): deep forest-green panelling, a tall arch of light-oak vertical slats framing the TV with a warm LED outline, crown band, an open lit arched display niche for collectibles on the tall unit (fridge + pull-out desk still hidden below), cream/green console, matching flat arch outline on the door return.', search: ['green arch TV wall gaming', 'arched TV unit with slats', 'green wall TV unit with arched niches', 'collectibles display arch niche'] },
@@ -48,6 +63,12 @@ export default {
     { id: 'neon-play', ref: 'references/master-bedroom/2026-11-10_neon-lets-play-gaming-wall.png', name: 'Neon "Let\'s Play" gaming wall', summary: 'Owner reference (references/master-bedroom/2026-11-10_neon-lets-play-gaming-wall.png): warm-grey gaming wall, floating dark panel with rounded corners and a warm halo behind the TV, flex-neon "LET\'S PLAY" and controller signs, rounded pilaster, tall unit with electric-blue lit collectible shelves (fridge + pull-out desk below), long handle-less console with a blue accent line, headphone stand and the DualSense dock, ceiling cove.', search: ['gaming room TV wall neon sign', 'lets play neon gaming setup', 'floating TV panel backlit gaming', 'blue LED shelves gaming room', 'grey gaming wall unit'] },
     { id: 'sage-wave', ref: 'references/master-bedroom/2026-11-10_sage-wave-niche-tv-wall.png', name: 'Sage S-curve + lit niches', summary: 'Owner reference, built as it is: sage plaster wall with a raised S-curve mass sweeping from the ceiling down to the console, LED along the curve washing the TV wall, four rounded lit niches (books, vases, photo, plant) cut into it, walnut slat panel with a lit shelf and trailing plants on the right, long floating walnut console with a white marble top, rounded end and floor glow; mushroom lamp, plant, books, arch vase. Owner: no mini-fridge or desk in this design. The PS5 + DualSense dock + Apple TV + router stay in the console bays, cables in the wall chase; slats end at 2.68 m so the entry door opens fully.', search: ['sage green TV wall curved niches', 'organic curve TV wall LED', 'wavy plaster wall with niches', 'floating walnut TV unit marble top', 'arched niches TV unit'] },
     { id: 'beige-wave', ref: 'references/master-bedroom/2026-11-10_sage-wave-niche-tv-wall.png', name: 'Beige S-curve + lit niches', summary: 'Owner request: the Sage S-curve design exactly as it is, in warm beige plaster instead of sage. Same raised S-curve mass with its LED edge wash, four rounded lit niches, walnut slat panel with a lit shelf and trailing plants, floating walnut console with a marble top, rounded end and floor glow. No mini-fridge or desk (as for the sage version); PS5, dock, Apple TV and router in the console bays; slats end at 2.68 m, so the entry door opens and closes fully.', search: ['beige curved TV wall niches', 'organic curve TV wall LED beige', 'wavy plaster wall with niches', 'floating walnut TV unit marble top', 'arched niches TV unit'] },
+    // owner 2026-11-12: copy of 'beige-wave' + a mini-fridge provision (gamingWall FRIDGE pier; layouts/master-bedroom/minifridge.js).
+    // The fridge choice is part of the variant (slots cannot be scoped to one tvwall variant): Haier / Danby / provision only.
+    ...[['beige-wave-fridge', 'Haier HRD-752KSA 50 L (black steel)'], ['beige-wave-fridge-danby', 'Danby 55 L glass door (black)'], ['beige-wave-fridge-empty', 'empty provision']].map(([id, f]) => ({ id, ref: 'references/master-bedroom/2026-11-10_sage-wave-niche-tv-wall.png',
+      name: 'Beige S-curve + lit niches + mini-fridge provision · ' + f,
+      summary: 'The Beige S-curve design with a ventilated mini-fridge pier replacing the console\u2019s west drawer; owner: one depth for all the storage — the whole console is 0.65 m deep with flush fronts and one continuous marble top (raised to 0.756 m so the S-curve mass still sits on it, the top runs in front of it as a deep ledge), and a flush handle-less walnut door covers the niche (hinged west like the fridge, 90°, 30 mm air gap under it). Clear niche 574 W × 660 H × 624 D sized for either owner pick — Haier HRD-752KSA 50 L (465 × 554 × 490) or Danby USA 55 L glass door (450 × 500 × 470) — with ≥ 54 mm each side, ≥ 96 mm above and ≥ 122 mm open back gap (Haier), a slotted vent strip in the top (air out) + the 30 mm gap under the door (air in), a 6 A socket in the top gap, a cable grommet to the PS5 bays and an anti-vibration pad. Fridge door hinged on the left like the cabinet door, both open 90°. PS5, dock, Apple TV and router stay in their (now deeper) bays near the front; one console drawer (east) remains. Walkway console → bench 0.66 m (was 0.89). Shown: ' + f + '.',
+      search: ['built in mini fridge tv unit', 'mini fridge cabinet ventilation niche', 'bedroom mini bar cabinet walnut', 'Haier 50 L mini bar HRD-752KSA', 'Danby glass door mini fridge'] })),
     { id: 'beige-wave-study', ref: ['references/master-bedroom/2026-11-10_sage-wave-niche-tv-wall.png', 'references/master-bedroom/2026-11-10_beige-study-cabinet-nook.png'], name: 'Beige S-curve + study cabinet', summary: 'Owner request: the Beige S-curve design with a storage unit on the LEFT of the TV that holds a study nook like the owner\'s reference: a tall beige lacquer cabinet (0.70 m wide, 0.5 m deep) whose two tall doors open onto a warm-lit nook — desk top at 0.78 m with a fluted apron, laptop, brass task lamp and twin sockets, two lit shelves (books, pen pot, black cup, brass vase, plant, photo frame) — and a two-door cupboard above to the ceiling, brass bar handles, an ivory bouclé swivel-style desk chair. The S-curve now starts right of the cabinet and keeps its LED edge; the walnut slats, lit shelf, plants and the floating walnut console with marble top stay (console from 0.8 m: PS5, DualSense dock, Apple TV, router in its bays). No mini-fridge; the study doors start open; everything ends before the door-leaf zone, so the entry door opens and closes fully.', search: ['hidden study nook cabinet doors', 'pocket door desk cabinet beige', 'TV wall with study unit', 'lit shelves home office cabinet', 'beige curved TV wall niches'] },
     { id: 'cottage', ref: 'references/master-bedroom/2026-11-10_cozy-cottage-niches-tv-wall.png', name: 'Cosy cottage: niches + cane sideboard', summary: 'Owner reference, built as it is: warm cream wall, a built-in pier with four rounded warm-lit niches (plants, teddy figurines, birdhouses), long teak shelf over the TV with framed duck + flower art, figurines, trailing plants and a mushroom lamp, TV in art mode (green hills and daisies), mid-century teak sideboard on splayed legs with two cane doors and three drawers; table lamp, small speaker, books, floor plant. Owner: no mini-fridge or desk in this design. The PS5 lies flat behind the cane door on the left (cane = ventilation), the dock, Apple TV and router are behind the right one; the shelf ends at 2.62 m and the floor plant sits more than 1 m from the door hinge.', search: ['cozy cottage TV wall shelf', 'cane sideboard TV unit', 'arched lit niches wall', 'cottagecore living room TV', 'mid century teak sideboard cane'] },
     { id: 'brass-bells', ref: 'references/master-bedroom/2026-11-10_cane-console-brass-bells-tv-wall.png', name: 'Cane console + brass elephant bells', summary: 'Owner reference, built as it is: warm cream wall, teak slat panel on the left with framed abstract art, two brass elephant bell chains hanging from the ceiling either side of the TV, floating honey-teak console with an open plant shelf and three cane doors with brass knobs, trailing pothos, brass bud vase with branches, book and brass bowl; soft floor glow under the console. Owner: no mini-fridge or desk in this design. The PS5 lies flat behind the first cane door (cane = ventilation), the dock, Apple TV and router are behind the second; everything ends before the door-leaf zone, so the entry door opens and closes fully.', search: ['cane TV unit floating', 'brass elephant bells hanging decor', 'indian ethnic TV wall', 'teak slat wall TV unit', 'floating TV console rattan'] },
@@ -98,11 +119,22 @@ export default {
     if (ctx.cutStatic) ctx.cutStatic([0, -0.3, 0.15], [0.9, 0.6, 0.9], ['ceilfix']);
     const gw = lib.gamingWall({ tvCx: X, tvCy: 1.3, tvInch: 55, backdrop: ctx.slot('tvwall') || 'beige-wave-study' });
     ctx.add('gaming-wall', gw, 0, 0.2, 0, { name: 'Gaming media wall (TV, PS5, fridge, desk)' }); ctx.mood(gw.moods);
+    // mini fridge in the 'beige-wave-fridge*' pier (fridge front flush with the pier front, back gap ≥ 118 mm)
+    if (gw.fridgeBay) { const tw = ctx.slot('tvwall'), kind = tw === 'beige-wave-fridge' ? 'haier' : tw === 'beige-wave-fridge-danby' ? 'danby' : null, mf = kind && buildMiniFridge(ctx, kind);
+      if (mf) { mf.obj.position.y = gw.fridgeBay.y; ctx.add('mini-fridge', mf, gw.fridgeBay.x, 0.2 + gw.fridgeBay.front - mf.size.d, 0, { name: MINI_FRIDGES[kind].name, loose: true }); } }
     // east: decorative panels hiding the walk-in (local x runs south from z 1.24)
-    const pw = lib.panelWall({ length: 3.7, door: [2.27 - 1.24, 3.24 - 1.24], mirrorAt: 0.5, artAt: 2.85 });
-    ctx.add('east-panels', pw, 3.658, 1.24, -Math.PI / 2, { name: 'East wall panels + hidden walk-in door' }); ctx.mood(pw.moods);
-    // west: soft wall (local x runs north; origin at the middle of the run z 0.82 → 4.85, stops behind the jali)
-    ctx.add('west-softwall', lib.softWall({ length: 4.03, prints: [1.3, 2.5] }), 0, (0.82 + 4.85) / 2, Math.PI / 2, { name: 'Upholstered linen wainscot + prints' });
+    if (ctx.slot('sidewalls') === 'terracotta-panels' || ctx.slot('sidewalls') === 'beige-panels') {
+      // owner reference 2026-11-12 (sidewalls.js): same frames / origins as the panel wall and the soft wall below
+      const sw = buildSideWalls(ctx, { tone: ctx.slot('sidewalls') === 'beige-panels' ? 'beige' : 'terracotta' });
+      ctx.add('east-terracotta', sw.east, 3.658, 1.24, -Math.PI / 2, { name: 'East wall · terracotta panels + greige walk-in door section' });
+      ctx.add('west-terracotta', sw.west, 0, (0.82 + 4.85) / 2, Math.PI / 2, { name: 'West wall · terracotta panels, white field, Pichwai prints' });
+      ctx.add('west-sconce', sw.lamp, 0, (0.82 + 4.85) / 2, Math.PI / 2, { name: 'Brass swing-arm sconce, white drum shade + switch plate' }); ctx.mood(sw.lamp.moods);
+    } else {
+      const pw = lib.panelWall({ length: 3.7, door: [2.27 - 1.24, 3.24 - 1.24], mirrorAt: 0.5, artAt: 2.85, ceiling: 2.908 });   // ceiling measured 2.91 m
+      ctx.add('east-panels', pw, 3.658, 1.24, -Math.PI / 2, { name: 'East wall panels + hidden walk-in door' }); ctx.mood(pw.moods);
+      // west: soft wall (local x runs north; origin at the middle of the run z 0.82 → 4.85, stops behind the jali)
+      ctx.add('west-softwall', lib.softWall({ length: 4.03, prints: [1.3, 2.5], ceiling: 2.908 }), 0, (0.82 + 4.85) / 2, Math.PI / 2, { name: 'Upholstered linen wainscot + prints' });
+    }
     // balcony (bed back) wall, owner 2026-11-10: the SOLID part (x 0–1.28) is finished floor-to-ceiling — walnut with
     // V-grooves, a backlit clay arch niche with oak shelves above the west nightstand, a backlit plaster moon above the
     // headboard; the walnut continues as a header over the sliders (down to 2.15 m) with quarter-arch corners, so the
@@ -131,19 +163,27 @@ export default {
     // wall-wash halo stood alone in the gap. Off the wall the LED is fixed to the back of the headboard (just below its top
     // edge) with no wash plane, so it always travels with the bed; against the wall it washes the wall as before.
     const OFFWALL = BED_MOVE > 0.05;
-    const halo = lib.ledStrip({ w: bW - 0.14, wash: OFFWALL ? 0 : 0.42, dir: 'up', alpha: 0.55 }); halo.obj.position.y = 1.235;
-    // the Dreamburst wingback has no flat back to carry the LED: no halo with it (the under-bed glow stays)
-    if (!/^Dreamburst/.test(bed.label)) { ctx.add('headboard-halo', halo, XBc, OFFWALL ? HB + 0.014 : HEAD - 0.002, Math.PI, { name: 'Headboard halo LED', follow: 'bed' }); ctx.mood(halo.moods); }
+    const halo = lib.ledStrip({ w: bed.haloW ?? bW - 0.14, wash: OFFWALL ? 0 : 0.42, dir: 'up', alpha: 0.55 }); halo.obj.position.y = bed.haloY ?? 1.235;
+    // the Dreamburst wingback has no flat back to carry the LED: no halo with it (the under-bed glow stays); 2026-11-12 model beds give
+    // haloY / haloW (just below their own headboard top) and haloInset (panel set in from the posts); halo: false for the curved headboard
+    if (bed.halo !== false && !/^Dreamburst/.test(bed.label)) { ctx.add('headboard-halo', halo, XBc, OFFWALL ? HB + 0.014 - (bed.haloInset || 0) : HEAD - 0.002, Math.PI, { name: 'Headboard halo LED', follow: 'bed' }); ctx.mood(halo.moods); }
     for (const [nm, w, x, z, ry] of [['foot', bW - 0.2, XBc, foot + 0.09, Math.PI], ['side-w', bed.size.l - 0.3, XBc - bW / 2 + 0.09, HB - bed.size.l / 2, -Math.PI / 2], ['side-e', bed.size.l - 0.3, XBc + bW / 2 - 0.09, HB - bed.size.l / 2, Math.PI / 2]]) {
       const ub = lib.ledStrip({ w, wash: 0.22, dir: 'floor', alpha: 0.5, power: 2 }); ub.obj.position.y = 0.075;
       ctx.add('underbed-' + nm, ub, x, z, ry, { name: 'Under-bed glow', follow: 'bed' }); ctx.mood(ub.moods);
     }
     rug(ctx, Math.max(XBc, 0.08 + 1.2), HB - 0.6, Math.PI, 2.4, 2.0);   // rug can't run into the west wall
-    const cn = lib.ceilingCanopy({ w: Math.min(2.6, bW), d: 0.8, y: 2.82 });   // canopy = bed width now (west wall)   // stops short of the balcony-wall frame
-    ctx.add('canopy', cn, XBc, HB - 0.95, 0, { name: 'Slatted oak canopy over the bed' }); ctx.mood(cn.moods);
-    // projector: screen in front of the console, projector on its lift inside the canopy
+    // ⇄ False ceiling (owner 2026-11-13, ceiling.js): the soft stepped tray replaces the flat v1 ceiling; the screen cassette is
+    // recessed in its band, the projector drops from a flush hatch in the grooved field, and the slatted canopy is left out
+    // (a hanging oak canopy under a tray ceiling would cut the tray in two — the tray is the ceiling feature now)
+    const SX = gw.tvCx ?? X, SZ = 0.2 + (gw.screenZ ?? 0.5), PZ = HB - 0.5;
+    const ceil = applyMasterCeiling(ctx, { slots: [cassetteRect(SX, SZ, 0, 2.21)] });
+    if (!ceil.on) {
+      const cn = lib.ceilingCanopy({ w: Math.min(2.6, bW), d: 0.8, y: 2.82 });   // canopy = bed width now (west wall)   // stops short of the balcony-wall frame
+      ctx.add('canopy', cn, XBc, HB - 0.95, 0, { name: 'Slatted oak canopy over the bed' }); ctx.mood(cn.moods);
+    }
+    // projector: screen in front of the console, projector on its lift inside the canopy (tray: flush in the field)
     // screen follows the chosen TV wall: centred on its TV, just in front of whatever it has below the screen
-    projectorSet(ctx, gw.tvCx ?? X, 0.2 + (gw.screenZ ?? 0.5), 0, gw.tvCx ?? X, HB - 0.5, Math.PI, 2.21, { ceiling: 2.82 });
+    projectorSet(ctx, SX, SZ, 0, SX, PZ, Math.PI, 2.21, ceil.on ? { ceiling: ceil.ceilingAt(SX, PZ + 0.18), drop: 0.42 } : { ceiling: 2.82 }, ceil.on ? { ceiling: ceil.screenCeiling } : {});
     airCon(ctx, 0, 2.95, Math.PI / 2);   // west wall between the prints
     return { curtains: CURTAIN_ONLY ? { blackout: true, sheer: 0, drape: 1 } : undefined, bed: 'option3/bed', ignore: '^master-bedroom/(compact|bedside|linen-shade|handloom|woven|master-handloom|master-small)', view: { from: [XBc, HB - 0.3], to: [gw.tvCx ?? X, 0.3] }, screen: { from: [XBc, HB - 0.3], to: [gw.tvCx ?? X, 0.7] } };
   },

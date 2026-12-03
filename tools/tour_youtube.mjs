@@ -96,13 +96,17 @@ return 'ok'; })()`;
 // manifest keys of the models that are on screen in the DEFAULT design (checked against layouts + groups)
 // owner 2026-11-12 re-cut: living = DailyArt sectional set (Westcott sofa gone), master = option3 (no Rivet lounge chairs,
 // DualSense model on the gaming wall), puja = Balaji2 sculpt
-const SHOWN = ['B082VN4F4K', 'B075X4N3JH', 'B07K7NY646', 'B075YMXWZC', 'B07QFRSC92',
+const SHOWN = ['B082VN4F4K', 'B075X4N3JH', 'retro_coffee_table', 'B075YMXWZC', 'B07QFRSC92',
   'sofa_sectional_dailyart', 'coffee_table_dailyart', 'rug_dailyart', 'balaji2', 'ps5_dualsense',
   'gas_stove_no1', 'kitchen_sink_fiesta', 'haiven_microwave', 'mixer_grinder', 'fridge_sbs', 'chimney_hood',
   'utility_sink_copper', 'washer_tower', 'dishwasher_compact',
   'bed1_bed01', 'bedside_table_wood',
   'bed2_doaa', 'computer_desk_draakon', 'lg_monitor_32', 'logitech_keyboard', 'logitech_mouse', 'laptop_stand_wood', 'macbook_pro_14', 'pc_tower', 'ikea_markus_chair',
-  'bed_dreamburst_taupe', 'sink_cabinet_a', 'mirror_faceted_round', 'outdoor_chair_wicker'];
+  'bed_dreamburst_taupe', 'sink_cabinet_a', 'mirror_faceted_round', 'outdoor_chair_wicker',
+  // decor library (2026-11-12): CC BY props visible in the default design (Poly Haven CC0 ones need no credit)
+  'decor_pothos_trail', 'decor_pothos_pot', 'decor_snake_plant', 'decor_books_upright', 'decor_books_flat', 'decor_books_stack',
+  'decor_reed_diffuser', 'decor_vase_small', 'decor_headphones', 'decor_soundbar', 'decor_plate', 'decor_glass_tumbler',
+  'decor_kettle', 'decor_fruit_bowl', 'shoe_oxford', 'shoe_sneaker', 'shoe_heel'];
 function credits() {
   const man = JSON.parse(fs.readFileSync(path.join(ROOTDIR, 'assets/abo/manifest.json'), 'utf8'));
   const e = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

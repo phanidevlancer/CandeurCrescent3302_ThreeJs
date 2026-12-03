@@ -2,12 +2,13 @@
 // references/master-balcony/2026-11-11_east-wall-cosy-teal.png — "design the east balcony wall this way").
 // The WHOLE look of the reference on our balcony, keeping the owners' L-seat footprint exactly as built:
 //   L-seat → light-oak plank storage base (3 boards, flap joints, finger-pull groove under the top board, recessed dark plinth)
-//            + cream boucle box cushions (top 0.45 m) — same three pieces / footprints as option1's model modules
+//            + cream boucle box cushions (top 0.45 m) — same two pieces / footprints as option1's model modules (owner
+//            2026-11-12: north run stops at the enclosure end, east run 0.785 deep to the enclosure end line; no corner filler)
 //   back cushions: teal velvet + cream block-print on the east wall, one of each against the pipe enclosure
 //   east wall: black wire grid with a hanging pothos, oak-framed botanical leaf print (white mat), floating oak shelf with a
 //              potted plant and a black candle lantern
 //   festoon string lights: one swag across the east wall + one run along the railing side to the west wall (hooks 2.86 m)
-//   jute rug 1.30 × 0.80 in front of the L-seat corner. The reference's black folding bistro table + chair were built and then
+//   jute rug 1.30 × 0.80 in front of the L-seat corner (x 4.62–5.92, clear of both seat fronts). The reference's black folding bistro table + chair were built and then
 //              REMOVED at the owner's request (2026-11-11: "remove the folded chair and folded table").
 //   black railing planter hung on the handrail (the two black floor candle lanterns were removed by the owner 2026-11-11) (the reference's floor plants — teal pot + tall
 //   grass — were removed at the owner's request 2026-11-11: no plants on the balcony floor, keep the railing planter)
@@ -93,6 +94,9 @@ export function buildCosy(ctx, P) {
       root.add(leafMesh(geo, size * (0.75 + 0.5 * rnd()), k % 3 ? LEAF2 : LEAF, x + Math.cos(a) * rr, y + rnd() * r * 0.8, z + Math.sin(a) * rr, -0.6 - rnd() * 0.8, -a - Math.PI / 2, (rnd() - 0.5) * 0.6)); }
   }
   function lantern(s = 1) {
+    // real model (fixtures.js 'lantern-candle'): black metal + glass candle lantern, flame glows, small real light
+    const fx = L.lightFixture && L.lightFixture('lantern-candle', { h: 0.27 * s, finish: 'black' });
+    if (fx) { (moods.lamps = moods.lamps || []).push(...fx.moods.lamps); (moods.lampMats = moods.lampMats || []).push(...fx.moods.lampMats); return fx.obj; }
     const l = G(), w = 0.11 * s, h = 0.20 * s, f = 0.008 * s;
     l.add(box(w + 0.01 * s, 0.012 * s, w + 0.01 * s, BLACK, 0, 0, -(w + 0.01 * s) / 2));
     for (const [px, pz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) l.add(box(f, h, f, BLACK, px * (w / 2 - f / 2), 0.012 * s, pz * (w / 2 - f / 2) - f / 2));
@@ -123,10 +127,10 @@ export function buildCosy(ctx, P) {
   const SEAT_TOP = 0.45;
 
   const out = {};
-  // L-seat pieces — exactly the footprints of the model modules in option1 (north / east / deep corner)
-  { const o = benchRun(P.WALL_E - P.D - P.ENC_X0, P.D); o.position.y = FL; out.north = { obj: o }; }
-  { const o = benchRun(P.RAIL - P.WALL_N, P.D); o.position.y = FL; out.east = { obj: o }; }
-  { const o = benchRun(P.WALL_E - P.D - P.ENC_X1, P.ENC_FRONT - P.WALL_N, { front: false }); o.position.y = FL; out.deep = { obj: o }; }
+  // L-seat pieces — exactly the footprints of the model modules in option1: north x ENC_X0 → ENC_X1 (enclosure end),
+  // east along the wall, P.DE (0.785) deep, front on the enclosure end line; the north run's end butts the east front
+  { const o = benchRun(P.ENC_X1 - P.ENC_X0, P.D); o.position.y = FL; out.north = { obj: o }; }
+  { const o = benchRun(P.RAIL - P.WALL_N, P.DE); o.position.y = FL; out.east = { obj: o }; }
 
   // back cushions: east run frame (origin = east wall face at the run centre, ry −π/2 → local +x = south, +z = west)
   { const o = G(), y0 = FL + SEAT_TOP;
@@ -178,10 +182,18 @@ export function buildCosy(ctx, P) {
 
   // ---------- festoon string lights (world coordinates) ----------
   { const o = G(), Y = 2.86;
+    // real clear bulbs (fixtures.js 'pendant-bulb' = Poly Haven Lightbulb 01, CC0); one material set shared by every bulb so the
+    // string merges into a few meshes; the light = two long RectAreaLights under the runs (no glow planes)
+    let bulbMats = null;
+    const bulbModel = () => { const fx = L.lightFixture && L.lightFixture('pendant-bulb', { w: 0.045, drop: 0.08, rose: false, light: false }); if (!fx) return null;
+      if (!bulbMats) { bulbMats = {}; fx.obj.traverse(c => { if (c.isMesh) bulbMats[c.material.name] = c.material; }); (moods.lampMats = moods.lampMats || []).push(...fx.moods.lampMats); }
+      else fx.obj.traverse(c => { if (c.isMesh && bulbMats[c.material.name]) c.material = bulbMats[c.material.name]; });
+      return fx.obj; };
     const span = (a, b, sag, bulbs) => {
       const pts = []; for (let k = 0; k <= 24; k++) { const t = k / 24; pts.push(new T.Vector3(a[0] + (b[0] - a[0]) * t, Y - sag * 4 * t * (1 - t), a[1] + (b[1] - a[1]) * t)); }
       o.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 48, 0.0028, 5), BLACK));
       for (let i = 0; i < bulbs; i++) { const t = (i + 0.5) / bulbs, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, y = Y - sag * 4 * t * (1 - t);
+        const bm = bulbModel(); if (bm) { bm.position.set(x, y - 0.019, z); o.add(bm); continue; }
         o.add(cyl(0.0105, 0.0105, 0.03, BLACK, x, y - 0.034, z, 10));
         const bl = new T.Mesh(new T.SphereGeometry(0.021, 14, 10), bulbMat); bl.scale.y = 1.3; bl.position.set(x, y - 0.058, z); o.add(bl);
         for (const r of [0, Math.PI / 2]) { const h = new T.Mesh(new T.PlaneGeometry(0.22, 0.22), glowMat); h.position.set(x, y - 0.058, z); h.rotation.y = r; o.add(h); } }
@@ -192,6 +204,9 @@ export function buildCosy(ctx, P) {
     const R = [6.70, 5.10, 3.40, 1.70, 0.04].map(x => [x, 6.98]);
     for (let i = 0; i < R.length - 1; i++) span(R[i], R[i + 1], 0.2, 5);
     [...E, ...R.slice(1)].forEach(p => hook(p[0], p[1]));
+    if (bulbMats) for (const [cx, cz, w, d] of [[6.66, 6.2, 0.1, 1.56], [3.37, 6.95, 6.6, 0.1]]) {
+      const rl = new T.RectAreaLight(0xffc98f, 7, w, d); rl.rotation.x = -Math.PI / 2; rl.position.set(cx, 2.72, cz); rl.userData.base = 7; rl.name = 'fixture-light:string';
+      o.add(rl); (moods.lamps = moods.lamps || []).push(rl); }
     out.lights = { obj: o };
   }
 

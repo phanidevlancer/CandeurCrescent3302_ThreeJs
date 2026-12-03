@@ -97,6 +97,11 @@ const cyl = (rt, rb, h, m, x, y, z, seg = 24) => at(new THREE.Mesh(new THREE.Cyl
 const lathe = (pts, m, x, y, z, seg = 32) => at(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg), typeof m === 'function' ? m() : m), x, y, z);
 const loose = o => { o.traverse(c => { if (c.isMesh) c.userData.loose = true; }); return o; };
 let MSEQ = 0;
+// decor library (2026-11-12): set by buildTvWall → real vase models in place of the drawn lathe vases (drawn = fallback)
+let DECOR = null;
+const realVase = (root, key, x, y, z, fit, m) => { if (!DECOR) return false; const mt = typeof m === 'function' ? m() : m, col = mt && mt.color ? mt.color.getHex() : null;
+  const white = col == null || (((col >> 16) & 255) > 200 && ((col >> 8) & 255) > 195);
+  const d = DECOR(key, { fit, ry: Math.PI, tint: white ? null : col }); if (!d) return false; d.position.set(x, y, z); root.add(d); return true; };
 const mover = (grp, spec) => { const id = 'tw' + (++MSEQ); grp.traverse(o => { if (o.isMesh) o.userData.moverSpec = { id, fitted: true, ...spec }; }); return grp; };
 // leaf blade along +y (length L, width W), folded on the midrib, tip bent towards +z
 function blade(L, W, { fold = 0.25, bend = 0.15, n = 8, shape = t => Math.sin(Math.PI * Math.min(1, t * 1.08)) } = {}) {
@@ -176,10 +181,10 @@ function pampas(root, x, y, z, h) {
     root.add(tube([V(x, y, z), e], 0.002, TWIG)); const pl = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), PAMPAS()); pl.scale.set(1, 4.2, 1); pl.position.copy(e).add(V(0, 0.07, 0)); pl.rotation.z = (e.x - x) * 2; root.add(pl); }
 }
 // decor
-const jug = (root, x, y, z, s = 1, m = TERRA) => { root.add(lathe([[0, 0], [0.045 * s, 0], [0.07 * s, 0.07 * s], [0.06 * s, 0.14 * s], [0.03 * s, 0.18 * s], [0.035 * s, 0.21 * s], [0.03 * s, 0.21 * s], [0, 0.2 * s]], m, x, y, z));
+const jug = (root, x, y, z, s = 1, m = TERRA) => { if (realVase(root, 'vase_jug', x, y, z, [0.15 * s, 0.215 * s, 0.15 * s], m)) return; root.add(lathe([[0, 0], [0.045 * s, 0], [0.07 * s, 0.07 * s], [0.06 * s, 0.14 * s], [0.03 * s, 0.18 * s], [0.035 * s, 0.21 * s], [0.03 * s, 0.21 * s], [0, 0.2 * s]], m, x, y, z));
   for (const sx of [-1, 1]) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.032 * s, 0.006 * s, 6, 16, Math.PI), typeof m === 'function' ? m() : m); t.rotation.z = sx > 0 ? -Math.PI / 2 : Math.PI / 2; t.position.set(x + sx * 0.045 * s, y + 0.155 * s, z); root.add(t); } };
-const roundVase = (root, x, y, z, s = 1, m = TERRA) => root.add(lathe([[0, 0], [0.05 * s, 0], [0.085 * s, 0.06 * s], [0.07 * s, 0.12 * s], [0.035 * s, 0.15 * s], [0.04 * s, 0.16 * s], [0, 0.155 * s]], m, x, y, z));
-const bottleVase = (root, x, y, z, s = 1, m = DARK_POT) => root.add(lathe([[0, 0], [0.05 * s, 0], [0.065 * s, 0.1 * s], [0.055 * s, 0.2 * s], [0.025 * s, 0.25 * s], [0.028 * s, 0.28 * s], [0, 0.275 * s]], m, x, y, z));
+const roundVase = (root, x, y, z, s = 1, m = TERRA) => realVase(root, 'vase_round', x, y, z, [0.17 * s, 0.16 * s, 0.17 * s], m) || root.add(lathe([[0, 0], [0.05 * s, 0], [0.085 * s, 0.06 * s], [0.07 * s, 0.12 * s], [0.035 * s, 0.15 * s], [0.04 * s, 0.16 * s], [0, 0.155 * s]], m, x, y, z));
+const bottleVase = (root, x, y, z, s = 1, m = DARK_POT) => realVase(root, 'vase_bottle', x, y, z, [0.13 * s, 0.28 * s, 0.13 * s], m) || root.add(lathe([[0, 0], [0.05 * s, 0], [0.065 * s, 0.1 * s], [0.055 * s, 0.2 * s], [0.025 * s, 0.25 * s], [0.028 * s, 0.28 * s], [0, 0.275 * s]], m, x, y, z));
 function books(root, x, y, z, n, { flat = false, w = 0.22, d = 0.16 } = {}) {
   let cx = x; for (let k = 0; k < n; k++) { const th = 0.02 + rnd() * 0.02, hh = flat ? th : 0.19 + rnd() * 0.06; if (flat) root.add(wb(x - w / 2 + (rnd() - 0.5) * 0.02, x + w / 2, y + k * th * 1.01, y + (k + 1) * th, z - d, z, BOOKS[k % 4]));
     else { root.add(wb(cx, cx + th, y, y + hh, z - d, z, BOOKS[k % 4])); cx += th + 0.002; } }
@@ -241,6 +246,7 @@ function consoleUnit(root, { x0, x1, y0, h, d = 0.42, zb = WF, body = OAKL, fron
 /* ======================= designs ======================= */
 export function buildTvWall(ctx, style) {
   const T = ctx.THREE, moods = { strips: [], halos: [], glow: [] }, G = () => new T.Group();
+  DECOR = ctx.lib.decor || null;
   seed = 11 + style.length;
   // retire today's TV wall (microcement, niche pillar, walnut console + drawers, shelf, soundbar, set-top box, decor)
   ctx.find(TVWALL_HIDE).forEach(ctx.hide);
@@ -297,9 +303,12 @@ export function buildTvWall(ctx, style) {
     wall.add(wb(X0, X1, FL, CE, WF, 0, plasterMat('__tw_ivory_plaster', '232,224,208', 12, 1.5)));
     slats(wall, X0, 7.67, FL, CE, WF, { w: 0.03, gap: 0.015, d: 0.022 });
     // brass globe sconce on the slats
-    const sz = WF - 0.03; wall.add(cyl(0.035, 0.035, 0.012, BRASS, 7.25, 0, sz, 24)); wall.children.at(-1).rotation.x = Math.PI / 2; wall.children.at(-1).position.set(7.25, 1.72, sz - 0.006);
+    const sz = WF - 0.03, gsc = ctx.lib.lightFixture && ctx.lib.lightFixture('sconce-globe', { h: 0.45, y: 1.78 });
+    if (gsc) { gsc.obj.rotation.y = Math.PI; gsc.obj.position.set(7.25, 0, sz); wall.add(gsc.obj); (moods.lamps = moods.lamps || []).push(...gsc.moods.lamps); (moods.lampMats = moods.lampMats || []).push(...gsc.moods.lampMats); } else {
+    wall.add(cyl(0.035, 0.035, 0.012, BRASS, 7.25, 0, sz, 24)); wall.children.at(-1).rotation.x = Math.PI / 2; wall.children.at(-1).position.set(7.25, 1.72, sz - 0.006);
     wall.add(wb(7.243, 7.257, 1.66, 1.72, sz - 0.12, sz - 0.01, BRASS)); const gl = new T.Mesh(new T.SphereGeometry(0.075, 28, 20), ledOf(moods, 0xffe2b8, 1.4)); gl.material.color.set(0xf4ece0); gl.position.set(7.25, 1.79, sz - 0.12); wall.add(gl);
     const hl = new T.Mesh(new T.PlaneGeometry(0.7, 0.7), HALO()); hl.rotation.y = Math.PI; hl.position.set(7.25, 1.79, sz - 0.004); wall.add(hl); moods.halos.push(HALO());
+    }
     downlights(wall, [8.1, 9.5], WF, moods); cove(wall, moods);
     moveTV(TVX, WF - 0.004);
     // console with rounded ends (front elevation pill corners r 0.12) + fluted centre doors
@@ -325,9 +334,12 @@ export function buildTvWall(ctx, style) {
     deco.add(cyl(0.028, 0.03, 0.09, SMOKE(), 9.55, top, -0.17)); for (let k = 0; k < 6; k++) { const s = cyl(0.0018, 0.0018, 0.22, TWIG, 9.55 + (k - 2.5) * 0.006, top + 0.08, -0.17, 4); s.rotation.z = (k - 2.5) * 0.08; deco.add(s); }
     books(deco, 9.45, top, -0.08, 1, { flat: true, w: 0.22, d: 0.15 });
     deco.add(lathe([[0, 0], [0.05, 0], [0.085, 0.06], [0.07, 0.15], [0.02, 0.18], [0, 0.18]], STONEW(), 8.18, top, -0.22));
+    const tlm = ctx.lib.lightFixture && ctx.lib.lightFixture('lamp-table', { h: 0.36, shade: 0xeadcc2 });
+    if (tlm) { tlm.obj.rotation.y = Math.PI; tlm.obj.position.set(8.18, top, -0.22); deco.add(tlm.obj); (moods.lamps = moods.lamps || []).push(...tlm.moods.lamps); (moods.lampMats = moods.lampMats || []).push(...tlm.moods.lampMats); } else {
     const shade = new T.Mesh(new T.CylinderGeometry(0.1, 0.13, 0.17, 32, 1, true), new T.MeshStandardMaterial({ name: '__tw_linen_shade', color: 0xeadcc2, emissive: new T.Color(0xffc890), emissiveIntensity: 0.9, side: T.DoubleSide, roughness: 0.9 })); moods.strips.push(shade.material);
     shade.position.set(8.18, top + 0.26, -0.22); deco.add(shade); deco.add(cyl(0.006, 0.006, 0.06, BRASS, 8.18, top + 0.17, -0.22));
     const lh = new T.Mesh(new T.PlaneGeometry(0.8, 0.8), HALO()); lh.rotation.y = Math.PI; lh.position.set(8.18, top + 0.26, WF - 0.003); deco.add(lh);
+    }
     for (const [x, r] of [[8.0, 0.03], [7.94, 0.026]]) { const s = new T.Mesh(new T.SphereGeometry(r, 18, 12), GOLD()); s.position.set(x, top + r, -0.12); deco.add(s); }
     bottleVase(deco, 7.88, top, -0.24, 1.05); branches(deco, 7.88, top + 0.28, -0.24, 0.42, 7);
     // three floating walnut shelves in the east corner + LED under each (wash down the plaster)

@@ -1,4 +1,44 @@
 {
+  "bed_channel_oat": {
+    "role": "master bed (slot 'bed' variant 'channel-oat')",
+    "name": "Upholstered bed with a tall channel-tufted headboard",
+    "file": "assets/models/bed_channel_oat.glb",
+    "front": "+z",
+    "author": "CyberFox 3D Studio (https://sketchfab.com/cyberfox3d)",
+    "source": "https://sketchfab.com/3d-models/upholstered-bed-free-model-7602267cc32e4caf8c92c60b677539be",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "Sketchfab download 2026-11-12 (originals/master_beds/channel_upholstered_bed/). tools/glb_bed_fit.py + tools/bed_fit/bed_channel_oat.json: rotated head to -z, mattress (rim parts, node 'mattress') fitted to 1829 x 2134 (x 1.026, length x 1.067, height x 1.0), textures <= 1024; 29.4k tris. Grey upholstery recoloured oat in lib.modelBed."
+  },
+  "bed_platform_walnut": {
+    "role": "master bed (slot 'bed' variant 'japandi-walnut')",
+    "name": "Low platform bed with a wrap headboard",
+    "file": "assets/models/bed_platform_walnut.glb",
+    "front": "+z",
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/dark-modern-bed-d3aeb724e09c44af96ef09cd20885220",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "Sketchfab 'Dark Modern Bed', download 2026-11-12 (originals/master_beds/dark_modern_bed/). mm file; platform + headboard planes split into node 'frame' (own material, walnut in lib.modelBed), mattress bands joined as node 'mattress'; mattress fitted to 1829 x 2134 (x 1.070, length + height x 1.1375); 21.5k tris."
+  },
+  "bed_oak_panel": {
+    "role": "master bed (slot 'bed' variants 'oak-panel' + 'cane-oak')",
+    "name": "Solid oak bed with a panelled headboard on tapered posts",
+    "file": "assets/models/bed_oak_panel.glb",
+    "front": "+z",
+    "author": "DALGO (https://sketchfab.com/DALGO)",
+    "source": "https://sketchfab.com/3d-models/bed-0b7d468d4f7848faa4ace6b8d058254c",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "Sketchfab 'BED', download 2026-11-12 (originals/master_beds/dalgo_bed/). dm file; nodes frame / headboard_panel / bedding / mattress_sheet / throw / cushions; mattress = frame-rail interior (1.845 x 2.035) fitted to 1829 x 2134 (x 0.991, length + height x 1.049); bedding decimated 0.55 (modelled cloth, not a scan) -> 96.8k tris. 'cane-oak' swaps headboard_panel to a cane weave in lib.modelBed; blue throw recoloured rust."
+  },
+  "bed_curved_boucle": {
+    "role": "master bed (slot 'bed' variant 'curved-boucle')",
+    "name": "Soft bed with a wrap-curved padded headboard",
+    "file": "assets/models/bed_curved_boucle.glb",
+    "front": "+z",
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/modern-bed-5610453d90754b6d8ec982bae336f94e",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "Sketchfab 'Modern Bed', download 2026-11-12 (originals/master_beds/modern_bed_renviro/). cm file; base compressed (z < 0.51 m x 0.6, everything above lowered) so the mattress top is 0.55 m, headboard ends bent 0.13 m forward (curved wrap); node 'mattress' fitted to 1829 x 2134 (x 0.907 / 0.900, height 0.903); 73.5k tris. Headboard + base recoloured cream boucle in lib.modelBed."
+  },
   "B07HSL882C": {
     "role": "king bed",
     "name": "Amazon Brand – Stone & Beam Rylee Modern Acacia Wood King Bed, 83.27\"W, Gray-Wash Acacia",
@@ -158,6 +198,46 @@
     "author": "jerovdl (from the zip name 'inverter-refrigerator-crafted-by-jerovdl')",
     "license": "unknown — no licence in the file; ask the owner for the source page",
     "note": "owner-supplied zip (Downloads/inverter-refrigerator-crafted-by-jerovdl.zip → source/side-by-side+refrigerator+3d+model.glb), 2026-11-11; Unity glTFast export, one static mesh (doors do not open), 1.8k triangles"
+  },
+  "fridge_french": {
+    "role": "French-door refrigerator with bottom freezer drawer",
+    "name": "Modern Refrigerator with Freezer Drawer (Jimmy Johansson)",
+    "file": "assets/models/fridge_french_johansson.glb",
+    "front": "+z",
+    "author": "Jimmy Johansson (https://sketchfab.com/Jimmy_Johansson)",
+    "source": "https://sketchfab.com/3d-models/modern-refrigerator-with-freezer-drawer-5436bb89a0d8400f80abc23992049f53",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 kitchen fridge slot. Original in assets/models/originals/fridges/french_door_johansson/. tools/glb_fridge_split.py french: the skinned mesh is split by dominant bone weight into body / door_l / door_r / drawer nodes (frame-1 pose = closed), turned front +z; real size 0.910 x 1.800 x 0.678 m, 1.6k tris, modelled interior."
+  },
+  "fridge_bottom_freezer": {
+    "role": "bottom-freezer double-door refrigerator",
+    "name": "Refrigerator, bottom freezer (patrakeevasveta)",
+    "file": "assets/models/fridge_bottom_freezer_patrakeevasveta.glb",
+    "front": "+z",
+    "author": "patrakeevasveta (https://sketchfab.com/patrakeevasveta)",
+    "source": "https://sketchfab.com/3d-models/refrigerator-38a739d5361547b7b8b7d87ab73c9fa3",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 kitchen fridge slot. Original in assets/models/originals/fridges/bottom_freezer_patrakeevasveta/. tools/glb_fridge_split.py bottomfreezer 1.80: closed copy kept (the file also holds an open copy), door_top / door_bottom (+ handles) separate nodes; file 2.03 m tall, uniformly x0.886 to 0.580 x 1.800 x 0.755 m to fit under the 1.84 m bridge; 4.8k tris, modelled interior (glass shelves, crisper, freezer bins, door bins)."
+  },
+  "fridge_sbs_modern": {
+    "role": "side-by-side refrigerator with water dispenser",
+    "name": "Modern Fridge, side-by-side (dylanheyes)",
+    "file": "assets/models/fridge_sbs_dylanheyes.glb",
+    "front": "+z",
+    "author": "dylanheyes (https://sketchfab.com/dylanheyes)",
+    "source": "https://sketchfab.com/3d-models/modern-fridge-366f7dfa18744ccf8cee119f26446022",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 kitchen fridge slot. Original in assets/models/originals/fridges/side_by_side_dylanheyes/. tools/glb_fridge_split.py sbs 1.78: faces split into body / door_a (freezer, dispenser + handle) / door_b by position + material, the body front plane removed (interior is built in the viewer); file 1.94 m tall, uniformly x0.917 to 0.902 x 1.780 x 0.704 m; 17.8k tris."
+  },
+  "fridge_top_freezer": {
+    "role": "top-freezer double-door refrigerator",
+    "name": "Refrigerator - Grey Polished Metal, top freezer (Glowbox 3D)",
+    "file": "assets/models/fridge_top_freezer_glowbox.glb",
+    "front": "+z",
+    "author": "Glowbox 3D (https://sketchfab.com/glowbox3d)",
+    "source": "https://sketchfab.com/3d-models/refrigerator-grey-polished-metal-2071bda681b642218b6829b82e4fd93b",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 kitchen fridge slot. Original in assets/models/originals/fridges/top_freezer_glowbox/. tools/glb_fridge_split.py topfreezer 1.78: polygon soup split by position into body / door_top / door_bottom, the body front plane removed (interior built in the viewer); unit-less file scaled uniformly to 0.886 x 1.780 x 0.765 m; 2.1k tris. Author note: NoAI (not for generative-AI datasets)."
   },
   "chimney_hood": {
     "role": "kitchen chimney hood",
@@ -427,5 +507,1565 @@
     "source": "https://sketchfab.com/3d-models/mirror-espejo-moderno-modern-wall-mirror-dc096d3f8d58405c9d2c4512163e972d",
     "license": "CC BY 4.0 — credit the author",
     "note": "From originals/master_mirror/mirror_espejo_moderno_modern_wall_mirror.glb: 3 meshes (frame, glass, inlay), 12.2k tris, no backlight. Rotated so the face is +z, transforms baked (tools/glb_mirror_face_z.py + glb_repack_textures.py), re-origined (bottom, back-face centre). Real size 0.80 diameter x 0.06 deep, glass disc 0.544 diameter recessed 15 mm from the back. Glass material replaced in code by a reflective MeshPhysicalMaterial. Master toilet option1 every style."
+  },
+  "split_ac": {
+    "role": "split AC indoor unit (wall-mounted)",
+    "name": "Split AC indoor unit (\"AC\" by SasiDatla)",
+    "file": "assets/models/split_ac.glb",
+    "front": "+z",
+    "extent": [
+      1.0,
+      0.285,
+      0.273
+    ],
+    "author": "SasiDatla (https://sketchfab.com/Sasi.Datla)",
+    "source": "https://sketchfab.com/3d-models/ac-9ad24c8511e24fbbaaeb3155961bae94",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "owner-supplied (originals/split_ac/ac_owner.glb), 2026-11-12. One mesh, 1288 tris, diffuse + normal 1024 px PNG, KHR_materials_pbrSpecularGlossiness (three r170 no longer reads it) -> re-exported through Blender as metal/rough (metal 0, rough 0.29). Unit-less (7.00 x 1.99 x 1.91 units); transforms baked + uniform scale to 1.0 m wide = 1.000 W x 0.285 H x 0.273 D (typical 1.5 T indoor unit), re-origined (back face centre z 0, bottom y 0), front +z = louvre/outlet strip at the bottom front, intake grille on top. lib.splitAC({w, top}) scales it uniformly to w (built box = fallback)."
+  },
+  "retro_coffee_table": {
+    "role": "coffee table",
+    "name": "60s-inspired retro bent-ply walnut-tone coffee table",
+    "file": "assets/models/retro_coffee_table.glb",
+    "front": "+z",
+    "author": "warpmaster (https://sketchfab.com/warpmaster)",
+    "source": "https://sketchfab.com/3d-models/60s-inspired-retro-coffee-table-5993f17a470841049fee1052fe2af96b",
+    "license": "CC BY-NC 4.0 — credit the author, NON-COMMERCIAL use only (http://creativecommons.org/licenses/by-nc/4.0/)",
+    "note": "owner-supplied (originals/retro_coffee_table/60s_inspired_retro_coffee_table.glb), 2026-11-12. 3 meshes (bent-ply top/shelf shell, inner shelf, tapered legs), 21.9k tris, 9 textures already 1024 px; cm file with node scale -> transforms baked (tools/glb_bake_transforms.py), real size 1.128 W x 0.732 D x 0.296 H, not scaled, not decimated; symmetric front/back. Formal hall option1 coffee table (slot 'table')."
+  },
+  "decor_pothos_pot": {
+    "role": "decor: small potted pothos (shelf)",
+    "name": "Pothos in a terracotta pot (\"[FREE] Pothos Potted Plant\" by AllQuad)",
+    "file": "assets/models/decor/decor_pothos_pot.glb",
+    "front": "+z",
+    "extent": [
+      0.381,
+      0.34,
+      0.435
+    ],
+    "author": "AllQuad (https://sketchfab.com/AllQuad)",
+    "source": "https://sketchfab.com/3d-models/free-pothos-potted-plant-money-plant-e9832f38484f4f85b3f9081b51fa3799",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — pot + plant only: the wooden stand legs dropped (loose parts thinner than 6 cm), decimated 11.3k → 4.5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_pothos_trail": {
+    "role": "decor: trailing pothos strand (hangs from a shelf edge)",
+    "name": "Trailing pothos (\"Hanging Pothos\" by Chocolate Dogg)",
+    "file": "assets/models/decor/decor_pothos_trail.glb",
+    "front": "+z",
+    "extent": [
+      0.241,
+      0.6,
+      0.195
+    ],
+    "author": "Chocolate Dogg (https://sketchfab.com/kemowolfpaw)",
+    "source": "https://sketchfab.com/3d-models/hanging-pothos-9b961b9aab1443a2a14b81de726e6d5f",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — object group \"Sample 1\" (leaves + stem), decimated to 5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_pothos_trail_b": {
+    "role": "decor: trailing pothos strand, variant",
+    "name": "Trailing pothos B (\"Hanging Pothos\" by Chocolate Dogg)",
+    "file": "assets/models/decor/decor_pothos_trail_b.glb",
+    "front": "+z",
+    "extent": [
+      0.215,
+      0.55,
+      0.218
+    ],
+    "author": "Chocolate Dogg (https://sketchfab.com/kemowolfpaw)",
+    "source": "https://sketchfab.com/3d-models/hanging-pothos-9b961b9aab1443a2a14b81de726e6d5f",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — object group \"Sample 3\", decimated to 5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_pothos_hanging": {
+    "role": "decor: pothos in a small hanging pot (no string)",
+    "name": "Hanging pothos pot (\"Hanging Pothos\" by Chocolate Dogg)",
+    "file": "assets/models/decor/decor_pothos_hanging.glb",
+    "front": "+z",
+    "extent": [
+      0.472,
+      0.75,
+      0.463
+    ],
+    "author": "Chocolate Dogg (https://sketchfab.com/kemowolfpaw)",
+    "source": "https://sketchfab.com/3d-models/hanging-pothos-9b961b9aab1443a2a14b81de726e6d5f",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — object group \"Constructed Sample\" without its string, decimated 29k → 12k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_snake_plant": {
+    "role": "decor: snake plant in a ribbed cream pot",
+    "name": "Snake plant in a ribbed pot (\"Snake plant In Pot\" by FranklySketch)",
+    "file": "assets/models/decor/decor_snake_plant.glb",
+    "front": "+z",
+    "extent": [
+      0.288,
+      0.47,
+      0.198
+    ],
+    "author": "FranklySketch (https://sketchfab.com/FranklySketch)",
+    "source": "https://sketchfab.com/3d-models/snake-plant-in-pot-68b8acaeb29e402ea4dc7c981cb5b497",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — decimated 25k → 9k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_fern": {
+    "role": "decor: fern (no pot) for planters / pots",
+    "name": "Fern (Poly Haven fern_02)",
+    "file": "assets/models/decor/decor_fern.glb",
+    "front": "+z",
+    "extent": [
+      0.55,
+      0.238,
+      0.497
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/fern_02",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — one fern (fern_02_b) of the 4 in the file; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_vase_bottle": {
+    "role": "decor: white ceramic bottle vase",
+    "name": "Ceramic vase 01 (Poly Haven)",
+    "file": "assets/models/decor/decor_vase_bottle.glb",
+    "front": "+z",
+    "extent": [
+      0.204,
+      0.4,
+      0.204
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/ceramic_vase_01",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — decimated 10k → 3.5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_vase_round": {
+    "role": "decor: white ceramic jar vase",
+    "name": "Ceramic vase 02 (Poly Haven)",
+    "file": "assets/models/decor/decor_vase_round.glb",
+    "front": "+z",
+    "extent": [
+      0.218,
+      0.309,
+      0.219
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/ceramic_vase_02",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — decimated 11k → 3.5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_vase_tall": {
+    "role": "decor: tall square white vase",
+    "name": "Ceramic vase 03 (Poly Haven)",
+    "file": "assets/models/decor/decor_vase_tall.glb",
+    "front": "+z",
+    "extent": [
+      0.112,
+      0.414,
+      0.112
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/ceramic_vase_03",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — decimated 11k → 2.5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_vase_jug": {
+    "role": "decor: white ceramic jug vase",
+    "name": "Ceramic vase 04 (Poly Haven)",
+    "file": "assets/models/decor/decor_vase_jug.glb",
+    "front": "+z",
+    "extent": [
+      0.181,
+      0.342,
+      0.181
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/ceramic_vase_04",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — decimated 9k → 3.5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_bowl_wood": {
+    "role": "decor: carved wooden bowl",
+    "name": "Wooden bowl 02 (Poly Haven)",
+    "file": "assets/models/decor/decor_bowl_wood.glb",
+    "front": "+z",
+    "extent": [
+      0.131,
+      0.073,
+      0.125
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/wooden_bowl_02",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — decimated 4.7k → 3k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_vase_small": {
+    "role": "decor: small white ceramic vase",
+    "name": "Small white vase (\"Shelf Decorative Set\" by Ren Viro Store)",
+    "file": "assets/models/decor/decor_vase_small.glb",
+    "front": "+z",
+    "extent": [
+      0.126,
+      0.253,
+      0.126
+    ],
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/shelf-decorative-set-39ef8dc6d209479c8e230bd116097ea8",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — object \"Vase\"; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_reed_diffuser": {
+    "role": "decor: reed diffuser (glass + rope + reeds)",
+    "name": "Reed diffuser (\"Shelf Decorative Set\" by Ren Viro Store)",
+    "file": "assets/models/decor/decor_reed_diffuser.glb",
+    "front": "+z",
+    "extent": [
+      0.09,
+      0.3,
+      0.097
+    ],
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/shelf-decorative-set-39ef8dc6d209479c8e230bd116097ea8",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — objects Aroma-Sticks + Glass (glass + rope); textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_candle_jar": {
+    "role": "decor: pillar candle on a glass stand",
+    "name": "Pillar candle (\"Shelf Decorative Set\" by Ren Viro Store)",
+    "file": "assets/models/decor/decor_candle_jar.glb",
+    "front": "+z",
+    "extent": [
+      0.12,
+      0.235,
+      0.12
+    ],
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/shelf-decorative-set-39ef8dc6d209479c8e230bd116097ea8",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — objects Candle + Candle_Cap; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_books_upright": {
+    "role": "decor: 4 upright books (front = spines)",
+    "name": "Upright books (\"Scandinavian Shelf Decorative Set\" by Ren Viro Store)",
+    "file": "assets/models/decor/decor_books_upright.glb",
+    "front": "+z",
+    "extent": [
+      0.116,
+      0.249,
+      0.174
+    ],
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/scandinavian-shelf-decorative-set-a183a96b8daa4b91977ce82b7f9555e7",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — objects Book-1…4 (mm → m); spines face +x in the file → turn ry so the spines face the room; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_books_flat": {
+    "role": "decor: stack of 4 books lying flat",
+    "name": "Book stack, pale (\"Scandinavian Shelf Decorative Set\" by Ren Viro Store)",
+    "file": "assets/models/decor/decor_books_flat.glb",
+    "front": "+z",
+    "extent": [
+      0.254,
+      0.132,
+      0.171
+    ],
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/scandinavian-shelf-decorative-set-a183a96b8daa4b91977ce82b7f9555e7",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — objects Book-11…14 (mm → m); textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_ewer": {
+    "role": "decor: grey ceramic ewer / jug",
+    "name": "Ewer (\"Scandinavian Shelf Decorative Set\" by Ren Viro Store)",
+    "file": "assets/models/decor/decor_ewer.glb",
+    "front": "+z",
+    "extent": [
+      0.146,
+      0.257,
+      0.113
+    ],
+    "author": "Ren Viro Store (https://sketchfab.com/renviros)",
+    "source": "https://sketchfab.com/3d-models/scandinavian-shelf-decorative-set-a183a96b8daa4b91977ce82b7f9555e7",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — object Ewer (mm → m); textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_books_stack": {
+    "role": "decor: coffee-table books stack",
+    "name": "Coffee-table books (\"Book Stack\" by Visthétique)",
+    "file": "assets/models/decor/decor_books_stack.glb",
+    "front": "+z",
+    "extent": [
+      0.3,
+      0.118,
+      0.28
+    ],
+    "author": "Visthétique (https://sketchfab.com/visthetique)",
+    "source": "https://sketchfab.com/3d-models/book-stack-198d3bdc5384426b9695394a82bc3825",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — scaled to 0.30 m; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_headphones": {
+    "role": "decor: over-ear headphones",
+    "name": "Sony MDR-7506 headphones (AndreiVNK)",
+    "file": "assets/models/decor/decor_headphones.glb",
+    "front": "+z",
+    "extent": [
+      0.191,
+      0.231,
+      0.101
+    ],
+    "author": "AndreiVNK (https://sketchfab.com/AndreiVNK)",
+    "source": "https://sketchfab.com/3d-models/sony-mdr-7506-headphones-05735b74d3524f00b648231138122a28",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — cable dropped; upright, ear cups ±x, front +z; real size; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_keyboard_mech": {
+    "role": "decor: 65% mechanical keyboard (pastel keycaps) — Bedroom 2 retro pegboard",
+    "name": "Mechanical Keyboard - Aesthetic (M.Reslan)",
+    "file": "assets/models/decor/decor_keyboard_mech.glb",
+    "front": "+z",
+    "extent": [
+      0.315,
+      0.023,
+      0.111
+    ],
+    "author": "M.Reslan (https://sketchfab.com/mreslan)",
+    "source": "https://sketchfab.com/3d-models/mechanical-keyboard-aesthetic-44bb12d306864e2cb4256a61d4168942",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 retro pegboard (Bedroom 2 deskwall 'retro-pegboard'). Original in assets/models/originals/pegboard/keyboard_aesthetic/. tools/glb_decor_extract.py: transforms baked, longest side 0.315 m (real 65% board), base y 0, centred; 18k tris kept; textures 1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "decor_speaker_bookshelf": {
+    "role": "decor: small wooden bookshelf speaker — Bedroom 2 retro pegboard shelf",
+    "name": "Speaker Bookshelf V2 - Optimized (rendysix)",
+    "file": "assets/models/decor/decor_speaker_bookshelf.glb",
+    "front": "+z",
+    "extent": [
+      0.127,
+      0.17,
+      0.107
+    ],
+    "author": "rendysix (https://sketchfab.com/ironmenleader)",
+    "source": "https://sketchfab.com/3d-models/speaker-bookshelf-v2-optimized-cbb87dee55e84a389cbccb4ddc0036e0",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 retro pegboard (Bedroom 2 deskwall 'retro-pegboard'). Original in assets/models/originals/pegboard/speaker_bookshelf_v2/. tools/glb_decor_extract.py: stray 'Icosphere' object dropped, transforms baked, height 0.17 m, base y 0, centred; 15.6k tris; textures 1024 px JPEG."
+  },
+  "shoe_sneaker": {
+    "role": "shoes: canvas high-top sneaker (one shoe, pair = mirrored clone)",
+    "name": "High-top sneaker (\"sneakers\" by abazibiz)",
+    "file": "assets/models/decor/shoe_sneaker.glb",
+    "front": "+z",
+    "extent": [
+      0.101,
+      0.152,
+      0.28
+    ],
+    "author": "abazibiz (https://sketchfab.com/abazibiz)",
+    "source": "https://sketchfab.com/3d-models/sneakers-689c29ec3a8a4f44b32f616bcb97cfaa",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — left shoe of the pair kept, toe +z, 0.28 m long; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "shoe_oxford": {
+    "role": "shoes: men's brown leather slip-on (one shoe)",
+    "name": "Leather formal shoe (\"Old Oxford Shoe\" by inciprocal)",
+    "file": "assets/models/decor/shoe_oxford.glb",
+    "front": "+z",
+    "extent": [
+      0.106,
+      0.101,
+      0.29
+    ],
+    "author": "inciprocal (https://sketchfab.com/inciprocal.com)",
+    "source": "https://sketchfab.com/3d-models/old-oxford-shoe-29a5ed053eab46a7af308215600985a2",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — scan squared, toe +z, 0.29 m long, decimated 20k → 5k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "shoe_heel": {
+    "role": "shoes: women's white pump (one shoe)",
+    "name": "Women's pump (\"high heels\" by Toxic)",
+    "file": "assets/models/decor/shoe_heel.glb",
+    "front": "+z",
+    "extent": [
+      0.099,
+      0.181,
+      0.24
+    ],
+    "author": "Toxic (https://sketchfab.com/wutianci)",
+    "source": "https://sketchfab.com/3d-models/high-heels-28be166252334d5aaaa3d4458d3bff50",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — one shoe of the pair, toe +z, 0.24 m long; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "shoe_flipflop": {
+    "role": "shoes: flip-flop / chappal (one)",
+    "name": "Chappal / flip-flop (\"Worn Flip Flop\" by inciprocal)",
+    "file": "assets/models/decor/shoe_flipflop.glb",
+    "front": "+z",
+    "extent": [
+      0.108,
+      0.07,
+      0.27
+    ],
+    "author": "inciprocal (https://sketchfab.com/inciprocal.com)",
+    "source": "https://sketchfab.com/3d-models/worn-flip-flop-000074a334c541878360457c672b6c2e",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. Processed with tools/glb_decor_extract.py (transforms baked, base y 0, centred, front +z, real size) — scan squared, toe +z, 0.27 m long, decimated 15k → 4k; textures ≤ 512–1024 px JPEG (tools/glb_repack_textures.py)."
+  },
+  "bath_shower_valve": {
+    "role": "concealed thermostatic shower valve (wall plate + 2 knobs)",
+    "name": "GROHE Grohtherm SmartControl 29121000 (from the Grohe SmartControl shower set by Bimstore UK)",
+    "file": "assets/models/bath/shower_valve.glb",
+    "front": "+z",
+    "author": "Bimstore UK (https://sketchfab.com/Revitspace)",
+    "source": "https://sketchfab.com/3d-models/grohe-grohtherm-smart-shower-set-34705000-6ae3fcb6c6ea415a8fec05d2e82f5505",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); only the SmartControl trim (chrome + knurl), rough-in box + wall dropped; 0.222 × 0.222 × 0.061 m, 4.1k tris."
+  },
+  "bath_rain_head": {
+    "role": "wall-arm rain shower head",
+    "name": "GROHE Rainshower 310 head + wall arm 26475000 (Bimstore UK)",
+    "file": "assets/models/bath/shower_rainhead.glb",
+    "front": "+z",
+    "author": "Bimstore UK (https://sketchfab.com/Revitspace)",
+    "source": "https://sketchfab.com/3d-models/grohe-grohtherm-smart-shower-set-34705000-6ae3fcb6c6ea415a8fec05d2e82f5505",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); head + arm only, thread stub behind the wall face clipped; 0.435 W × 0.823 reach × 0.167 H, 17.6k tris."
+  },
+  "bath_hand_shower": {
+    "role": "hand shower kit: wall outlet elbow + holder + hose + hand shower",
+    "name": "GROHE Euphoria hand shower + Rainshower holder 27074000 + Silverflex hose + outlet elbow (Bimstore UK)",
+    "file": "assets/models/bath/shower_handkit.glb",
+    "front": "+z",
+    "author": "Bimstore UK (https://sketchfab.com/Revitspace)",
+    "source": "https://sketchfab.com/3d-models/grohe-grohtherm-smart-shower-set-34705000-6ae3fcb6c6ea415a8fec05d2e82f5505",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); 0.407 W × 0.099 D × 1.171 H (hose loop to the hand shower top), 5.3k tris."
+  },
+  "bath_wc_wallhung": {
+    "role": "wall-hung WC with soft-close seat",
+    "name": "Wall-hung WC FSS-WHT-29951PP (kaushikpaul5)",
+    "file": "assets/models/bath/wc_wallhung.glb",
+    "front": "+z",
+    "author": "kaushikpaul5 (https://sketchfab.com/kaushikpaul5)",
+    "source": "https://sketchfab.com/3d-models/fss-wht-29951pp-871a37b0a8c84e15a2e8d464f017e73e",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); cm → ×0.01 = 0.404 W × 0.581 D × 0.433 H (catalogue 415 × 585 × 410), 2.2k tris; ceramic material set to glossy white in code."
+  },
+  "bath_flush_plate": {
+    "role": "WC flush plate (dual flush)",
+    "name": "GROHE Arena Cosmopolitan WC wall plate 38844000 (trendforward)",
+    "file": "assets/models/bath/flush_plate.glb",
+    "front": "+z",
+    "author": "trendforward (https://sketchfab.com/trendforward)",
+    "source": "https://sketchfab.com/3d-models/grohe-g-38844000-1dcab0d4f3b9448b92772087032d21e4",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); 0.156 × 0.197 × 0.014 m, 5.1k tris."
+  },
+  "bath_roll_holder": {
+    "role": "toilet-roll holder with cover",
+    "name": "GROHE Essentials toilet paper holder with cover 40367001 (trendforward)",
+    "file": "assets/models/bath/roll_holder.glb",
+    "front": "+z",
+    "author": "trendforward (https://sketchfab.com/trendforward)",
+    "source": "https://sketchfab.com/3d-models/grohe-g-40367001-803ae1ae556145fd90eff91041e7bcd7",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); black wall-plane helper dropped; 0.166 × 0.118 × 0.068 m, 10.7k tris."
+  },
+  "bath_towel_rail": {
+    "role": "towel rail 600 mm",
+    "name": "GROHE Essentials towel holder 600 mm 40366001 (trendforward)",
+    "file": "assets/models/bath/towel_rail.glb",
+    "front": "+z",
+    "author": "trendforward (https://sketchfab.com/trendforward)",
+    "source": "https://sketchfab.com/3d-models/grohe-g-40366001-41ff4f3c59df4079b62128a97cf5ab7a",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (parts kept, front +z, transforms baked, real size); black wall-plane helper dropped; 0.654 × 0.054 × 0.054 m, 5.0k tris."
+  },
+  "decor_plate": {
+    "role": "crockery: dinner plate Ø 27 cm",
+    "name": "Dinner plate (\"White and Glossy Dinner Ware\" by H0ndred)",
+    "file": "assets/models/decor/decor_plate.glb",
+    "front": "+z",
+    "extent": [
+      0.263,
+      0.024,
+      0.27
+    ],
+    "author": "H0ndred (https://sketchfab.com/H0ndredEx)",
+    "source": "https://sketchfab.com/3d-models/kitchen-project-white-and-glossy-dinner-ware-d49b409a69dc451cad98643e5abad901",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object Plate 1.001 scaled to Ø 0.27; textures ≤ 512 px JPEG."
+  },
+  "decor_bowl_white": {
+    "role": "crockery: white bowl Ø 15 cm",
+    "name": "White bowl (\"White and Glossy Dinner Ware\" by H0ndred)",
+    "file": "assets/models/decor/decor_bowl_white.glb",
+    "front": "+z",
+    "extent": [
+      0.146,
+      0.067,
+      0.15
+    ],
+    "author": "H0ndred (https://sketchfab.com/H0ndredEx)",
+    "source": "https://sketchfab.com/3d-models/kitchen-project-white-and-glossy-dinner-ware-d49b409a69dc451cad98643e5abad901",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object Bowl.001; textures ≤ 512 px JPEG."
+  },
+  "decor_mug": {
+    "role": "crockery: white mug",
+    "name": "Mug (\"White and Glossy Dinner Ware\" by H0ndred)",
+    "file": "assets/models/decor/decor_mug.glb",
+    "front": "+z",
+    "extent": [
+      0.103,
+      0.095,
+      0.074
+    ],
+    "author": "H0ndred (https://sketchfab.com/H0ndredEx)",
+    "source": "https://sketchfab.com/3d-models/kitchen-project-white-and-glossy-dinner-ware-d49b409a69dc451cad98643e5abad901",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object Cup.001, 9.5 cm tall; textures ≤ 512 px JPEG."
+  },
+  "decor_dish_stack": {
+    "role": "crockery: stacked plates, bowls + mugs",
+    "name": "Dish stack (\"White and Glossy Dinner Ware\" by H0ndred)",
+    "file": "assets/models/decor/decor_dish_stack.glb",
+    "front": "+z",
+    "extent": [
+      0.457,
+      0.191,
+      0.393
+    ],
+    "author": "H0ndred (https://sketchfab.com/H0ndredEx)",
+    "source": "https://sketchfab.com/3d-models/kitchen-project-white-and-glossy-dinner-ware-d49b409a69dc451cad98643e5abad901",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object Plate 1.002 (the arranged set), real size; textures ≤ 512 px JPEG."
+  },
+  "decor_glass_tumbler": {
+    "role": "glassware: highball tumbler",
+    "name": "Tumbler (\"Bar Glasses\" by Saandy)",
+    "file": "assets/models/decor/decor_glass_tumbler.glb",
+    "front": "+z",
+    "extent": [
+      0.049,
+      0.12,
+      0.049
+    ],
+    "author": "Saandy (https://sketchfab.com/Saandy)",
+    "source": "https://sketchfab.com/3d-models/bar-glasses-c466971661f04251b159319b7dcc50a5",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object Highball_low; textures ≤ 512 px JPEG."
+  },
+  "decor_glass_rocks": {
+    "role": "glassware: rocks glass",
+    "name": "Rocks glass (\"Bar Glasses\" by Saandy)",
+    "file": "assets/models/decor/decor_glass_rocks.glb",
+    "front": "+z",
+    "extent": [
+      0.093,
+      0.085,
+      0.093
+    ],
+    "author": "Saandy (https://sketchfab.com/Saandy)",
+    "source": "https://sketchfab.com/3d-models/bar-glasses-c466971661f04251b159319b7dcc50a5",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object rocks_low; textures ≤ 512 px JPEG."
+  },
+  "decor_glass_wine": {
+    "role": "glassware: wine glass",
+    "name": "Wine glass (\"Bar Glasses\" by Saandy)",
+    "file": "assets/models/decor/decor_glass_wine.glb",
+    "front": "+z",
+    "extent": [
+      0.102,
+      0.2,
+      0.102
+    ],
+    "author": "Saandy (https://sketchfab.com/Saandy)",
+    "source": "https://sketchfab.com/3d-models/bar-glasses-c466971661f04251b159319b7dcc50a5",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object red_wine_low, decimated 6.6k → 3k; textures ≤ 512 px JPEG."
+  },
+  "decor_kettle": {
+    "role": "kitchen: glass electric kettle",
+    "name": "Glass kettle (Halil Kantarci)",
+    "file": "assets/models/decor/decor_kettle.glb",
+    "front": "+z",
+    "extent": [
+      0.191,
+      0.26,
+      0.224
+    ],
+    "author": "Halil Kantarci (https://sketchfab.com/halilkantarci)",
+    "source": "https://sketchfab.com/3d-models/glass-kettle-3f646a36c0a142cfa451af70357f4235",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — floor plane dropped, 0.26 m tall; textures ≤ 512 px JPEG."
+  },
+  "decor_fruit_bowl": {
+    "role": "kitchen: fruit bowl",
+    "name": "Fruit bowl (Meerschaum Digital)",
+    "file": "assets/models/decor/decor_fruit_bowl.glb",
+    "front": "+z",
+    "extent": [
+      0.28,
+      0.12,
+      0.28
+    ],
+    "author": "Meerschaum Digital (https://sketchfab.com/meerschaumdigital)",
+    "source": "https://sketchfab.com/3d-models/fruit-bowl-373c679b7bd644aea12373945834e973",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — decimated 22.7k → 11k, Ø 0.28; textures ≤ 512 px JPEG."
+  },
+  "decor_cutting_board": {
+    "role": "kitchen: wooden cutting board",
+    "name": "Cutting board (\"Kitchen props 001\" by stylo0)",
+    "file": "assets/models/decor/decor_cutting_board.glb",
+    "front": "+z",
+    "extent": [
+      0.4,
+      0.02,
+      0.185
+    ],
+    "author": "stylo0 (https://sketchfab.com/stylo0)",
+    "source": "https://sketchfab.com/3d-models/kitchen-props-001-1130d0b35efc40efaf527e193e06decd",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — object Object_12, 0.40 m; textures ≤ 512 px JPEG."
+  },
+  "decor_brass_pot": {
+    "role": "decor / kitchen: brass pot with lid (Indian)",
+    "name": "Brass pot 01 (Poly Haven)",
+    "file": "assets/models/decor/decor_brass_pot.glb",
+    "front": "+z",
+    "extent": [
+      0.22,
+      0.212,
+      0.22
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/brass_pot_01",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — decimated 3.8k → 3k; textures ≤ 512 px JPEG."
+  },
+  "decor_brass_vase_tall": {
+    "role": "decor: tall brass vase",
+    "name": "Brass vase 01 (Poly Haven)",
+    "file": "assets/models/decor/decor_brass_vase_tall.glb",
+    "front": "+z",
+    "extent": [
+      0.228,
+      0.693,
+      0.228
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/brass_vase_01",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — decimated 21k → 5k; textures ≤ 512 px JPEG."
+  },
+  "decor_brass_vase": {
+    "role": "decor: small brass bud vase",
+    "name": "Brass vase 04 (Poly Haven)",
+    "file": "assets/models/decor/decor_brass_vase.glb",
+    "front": "+z",
+    "extent": [
+      0.082,
+      0.17,
+      0.061
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/brass_vase_04",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — real size; textures ≤ 512 px JPEG."
+  },
+  "decor_elephant": {
+    "role": "decor: carved wooden elephant figurine",
+    "name": "Carved wooden elephant (Poly Haven)",
+    "file": "assets/models/decor/decor_elephant.glb",
+    "front": "+z",
+    "extent": [
+      0.058,
+      0.096,
+      0.109
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/carved_wooden_elephant",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — turned 90° (trunk +z); textures ≤ 512 px JPEG."
+  },
+  "decor_basket": {
+    "role": "decor: woven basket",
+    "name": "Wicker basket 02 (Poly Haven)",
+    "file": "assets/models/decor/decor_basket.glb",
+    "front": "+z",
+    "extent": [
+      0.212,
+      0.2,
+      0.216
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/wicker_basket_02",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — base only (lid dropped), decimated 11k → 5k; textures ≤ 512 px JPEG."
+  },
+  "decor_clock": {
+    "role": "decor: table / alarm clock",
+    "name": "Alarm clock 01 (Poly Haven)",
+    "file": "assets/models/decor/decor_clock.glb",
+    "front": "+z",
+    "extent": [
+      0.131,
+      0.174,
+      0.067
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/alarm_clock_01",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — hands merged, decimated 9k → 5k; textures ≤ 512 px JPEG."
+  },
+  "decor_brass_cup": {
+    "role": "decor: brass goblet / cup",
+    "name": "Brass goblet (Poly Haven brass_goblets)",
+    "file": "assets/models/decor/decor_brass_cup.glb",
+    "front": "+z",
+    "extent": [
+      0.15,
+      0.272,
+      0.15
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/brass_goblets",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — goblet 01, decimated to 2k; textures ≤ 512 px JPEG."
+  },
+  "decor_clay_pot": {
+    "role": "decor: terracotta planter pot",
+    "name": "Clay planter pot (Poly Haven)",
+    "file": "assets/models/decor/decor_clay_pot.glb",
+    "front": "+z",
+    "extent": [
+      0.266,
+      0.222,
+      0.263
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/planter_pot_clay",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — decimated 3k → 2.5k; textures ≤ 512 px JPEG."
+  },
+  "decor_soundbar": {
+    "role": "electronics: soundbar",
+    "name": "Soundbar (\"Q-Acoustics M3 Soundbar\" by armourhome)",
+    "file": "assets/models/decor/decor_soundbar.glb",
+    "front": "+z",
+    "extent": [
+      0.9,
+      0.081,
+      0.116
+    ],
+    "author": "Q-Acoustics (https://sketchfab.com/armourhome)",
+    "source": "https://sketchfab.com/3d-models/q-acoustics-m3-soundbar-7cf33febf603401586ffa5e18c312d31",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library (lib.decor). Original in assets/models/originals/decor/. tools/glb_decor_extract.py (baked, base y 0, centred, front +z) — floor plane dropped, 0.90 m wide (scaled to each built bar); textures ≤ 512 px JPEG."
+  },
+  "dining_scandi_table": {
+    "role": "dining table",
+    "name": "Scandinavian oak dining table (\"[Free] Dining Set Scandinavian Style\" by AllQuad)",
+    "file": "assets/models/dining/dining_scandi_table.glb",
+    "front": "+z",
+    "extent": [
+      1.6,
+      0.75,
+      0.85
+    ],
+    "author": "AllQuad (https://sketchfab.com/AllQuad)",
+    "source": "https://sketchfab.com/3d-models/free-dining-set-scandinavian-style-61275205fe084208887d74876919aac6",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/61275205/. tools/glb_dining_fit.py (TABLE object only, piecewise stretch 1.90 × 0.90 → 1.60 × 0.85 so the splayed legs keep their section) — 6.5k tris."
+  },
+  "dining_scandi_chair": {
+    "role": "dining chair",
+    "name": "Moulded shell chair, oak legs (\"[Free] Dining Set Scandinavian Style\" by AllQuad)",
+    "file": "assets/models/dining/dining_scandi_chair.glb",
+    "front": "+z",
+    "extent": [
+      0.6,
+      0.846,
+      0.563
+    ],
+    "author": "AllQuad (https://sketchfab.com/AllQuad)",
+    "source": "https://sketchfab.com/3d-models/free-dining-set-scandinavian-style-61275205fe084208887d74876919aac6",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js). Original in assets/models/originals/dining/61275205/. tools/glb_dining_fit.py (AAC_CHAIR_01 only, turned to face +z) — 0.60 × 0.85 × 0.56, 10.3k tris."
+  },
+  "dining_travertine_table": {
+    "role": "dining table",
+    "name": "Stone top on twin fluted drums (\"round dining table\" by bahattin_tasarim)",
+    "file": "assets/models/dining/dining_travertine_table.glb",
+    "front": "+z",
+    "extent": [
+      1.592,
+      0.75,
+      0.846
+    ],
+    "author": "bahattin_tasarim (https://sketchfab.com/bahattin_tasarim)",
+    "source": "https://sketchfab.com/3d-models/round-dining-table-1b6a1529f8624bb69cd674e2d56f2eaf",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/1b6a1529/. tools/glb_dining_fit.py (piecewise to 1.59 × 0.85 × 0.75 keeping the drums round; recoloured travertine top + walnut drums) — 7k tris."
+  },
+  "dining_walnut_slab_table": {
+    "role": "dining table",
+    "name": "Walnut slab on black sled legs (\"Dining Table Solid Wood with Rounded Table Edge\" by XaaH)",
+    "file": "assets/models/dining/dining_walnut_slab_table.glb",
+    "front": "+z",
+    "extent": [
+      1.6,
+      0.75,
+      0.85
+    ],
+    "author": "XaaH (https://sketchfab.com/XaaH)",
+    "source": "https://sketchfab.com/3d-models/dining-table-solid-wood-with-rounded-table-edge-6b6f2f38bba7461bb5251674048fb211",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/6b6f2f38/. tools/glb_dining_fit.py (piecewise 1.40 × 0.80 → 1.60 × 0.85, sled legs keep their section) — 2.8k tris."
+  },
+  "dining_cane_chair": {
+    "role": "dining chair",
+    "name": "Cane-back chair, black frame (\"Rattan Dining Chair\" by Taufiq K)",
+    "file": "assets/models/dining/dining_cane_chair.glb",
+    "front": "+z",
+    "extent": [
+      0.552,
+      0.764,
+      0.508
+    ],
+    "author": "Taufiq K (https://sketchfab.com/taufiqk)",
+    "source": "https://sketchfab.com/3d-models/rattan-dining-chair-1f028b3d5f8b497d8c7e20149e6ef209",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js). Original in assets/models/originals/dining/1f028b3d/. tools/glb_dining_fit.py (real size) — 0.55 × 0.76 × 0.51, 6.1k tris; textures 1024 JPEG."
+  },
+  "dining_marble_table": {
+    "role": "dining table",
+    "name": "Carrara marble on black steel (\"Modern Table with Steel and Carrara Marble\" by alexandro.g)",
+    "file": "assets/models/dining/dining_marble_table.glb",
+    "front": "+z",
+    "extent": [
+      1.6,
+      0.75,
+      0.85
+    ],
+    "author": "alexandro.g (https://sketchfab.com/alexandro.g)",
+    "source": "https://sketchfab.com/3d-models/modern-table-with-steel-and-carrara-marble-9691492c3f534afd91719a97c0ff84da",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/9691492c/. tools/glb_dining_fit.py (inch units; coffee table piecewise-stretched to 1.60 × 0.85 × 0.75 so the steel keeps its section) — 680 tris."
+  },
+  "dining_leather_chair": {
+    "role": "dining chair",
+    "name": "Tan vegan-leather curved-back chair (\"Destiny Vegan Leather Dining Chair\" by Clipping Path Studio)",
+    "file": "assets/models/dining/dining_leather_chair.glb",
+    "front": "+z",
+    "extent": [
+      0.55,
+      0.8,
+      0.55
+    ],
+    "author": "Clipping Path Studio (https://sketchfab.com/clippingpathstudio)",
+    "source": "https://sketchfab.com/3d-models/destiny-vegan-leather-dining-chair-874fe9446e4f4e6ba728bfd9c55e1b6e",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js). Original in assets/models/originals/dining/874fe944/. tools/glb_dining_fit.py (squared 15°, turned to face +z, fitted to 0.55 × 0.80 × 0.55 — the file is ~1/5 scale) — 20.3k tris."
+  },
+  "dining_teak_table": {
+    "role": "dining table",
+    "name": "Mid-century teak surfboard table (\"Mid Century Teak Dining Table\" by calebkung)",
+    "file": "assets/models/dining/dining_teak_table.glb",
+    "front": "+z",
+    "extent": [
+      1.6,
+      0.748,
+      0.865
+    ],
+    "author": "calebkung (https://sketchfab.com/calebkung)",
+    "source": "https://sketchfab.com/3d-models/mid-century-teak-dining-table-f69be2ddeac645faaf49977ef569a606",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/f69be2dd/. tools/glb_dining_fit.py (mm; turned, piecewise 1.74 → 1.60 m) — 9.9k tris."
+  },
+  "dining_wishbone_chair": {
+    "role": "dining chair",
+    "name": "Wishbone chair (\"Wishbone Chair\" by Average3DmodelEnjoyer)",
+    "file": "assets/models/dining/dining_wishbone_chair.glb",
+    "front": "+z",
+    "extent": [
+      0.55,
+      0.76,
+      0.51
+    ],
+    "author": "Average3DmodelEnjoyer (https://sketchfab.com/Average3DmodelEnjoyer)",
+    "source": "https://sketchfab.com/3d-models/wishbone-chair-1a12618f38834503a3363ea05cb04a8e",
+    "license": "Sketchfab, CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js). Original in assets/models/originals/dining/1a12618f/. tools/glb_dining_fit.py (fitted to CH24 size 0.55 × 0.76 × 0.51) — 9k tris."
+  },
+  "B075YPTG8S": {
+    "role": "dining table",
+    "name": "Amazon Brand – Rivet Industrial Mid-Century Modern Hairpin Dining Table, Walnut and Black (shown at 1600 × 850)",
+    "brand": "Rivet",
+    "extent_m": [
+      1.6,
+      0.753,
+      0.85
+    ],
+    "path": "S/B075YPTG8S.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/abo/B075YPTG8S.glb. tools/glb_dining_fit.py (piecewise 1.79 × 0.88 → 1.60 × 0.85 between the hairpins, decimated 102k → 51k tris)."
+  },
+  "B075YN3HN9": {
+    "role": "dining chair",
+    "name": "Amazon Brand – Rivet Ray Mid-Century Modern Kitchen Dining Room Chairs, 34.3\"H, Charcoal Faux Leather",
+    "brand": "Rivet",
+    "extent_m": [
+      0.472,
+      0.889,
+      0.561
+    ],
+    "path": "9/B075YN3HN9.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js). Original in assets/models/originals/dining/abo/B075YN3HN9.glb. tools/glb_dining_fit.py (real size) — 9.3k tris."
+  },
+  "B07K7K25NM": {
+    "role": "dining table",
+    "name": "Amazon Brand - Alkove Hayes Solid Wood Dining Table with Stainless Steel Base, Wild Oak (shown at 1600 × 850)",
+    "brand": "Alkove",
+    "extent_m": [
+      1.6,
+      0.75,
+      0.85
+    ],
+    "path": "M/B07K7K25NM.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/abo/B07K7K25NM.glb. tools/glb_dining_fit.py (piecewise 1.80 × 0.90 → 1.60 × 0.85; textures 25 MB → 1024 px) — 1.1k tris."
+  },
+  "B075YQ4778": {
+    "role": "dining chair",
+    "name": "Amazon Brand – Rivet Malida Mid-Century Modern Open Back Kitchen Dining Room Accent Chair, 33\"H, Felt Grey",
+    "brand": "Rivet",
+    "extent_m": [
+      0.548,
+      0.849,
+      0.605
+    ],
+    "path": "8/B075YQ4778.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js). Original in assets/models/originals/dining/abo/B075YQ4778.glb. tools/glb_dining_fit.py (real size) — 16.4k tris."
+  },
+  "light_ceiling_fan": {
+    "role": "ceiling fan 1200 mm, 3 blades (light fitting)",
+    "name": "Ceiling fan 1200 mm (Poly Haven 'Ceiling Fan', CC0)",
+    "file": "assets/models/lights/light_ceiling_fan.glb",
+    "front": "+z",
+    "author": "Poly Haven (https://polyhaven.com/a/ceiling_fan)",
+    "source": "https://polyhaven.com/a/ceiling_fan",
+    "license": "CC0 1.0 (public domain)",
+    "note": "2026-11-12 lights pass. Original 4-blade 1.46 m model in assets/models/originals/lights/polyhaven_ceiling_fan/; scratch fan3.py split the blades by angular sector, kept one, re-arrayed it 3× at 120°, scaled to 1.200 m tip diameter (×0.812), canopy top at y 0, 0.419 m tall; blades = own material 'fan_blade' (the viewer gives them the room's teak); decimated 15.2k → 6.1k tris (5 instances), textures 1k."
+  },
+  "light_bulb_edison": {
+    "role": "clear incandescent bulb, hanging base-up (string lights / bulb pendants / chandelier bulbs)",
+    "name": "Clear bulb (Poly Haven 'Lightbulb 01', CC0)",
+    "file": "assets/models/lights/light_bulb_edison.glb",
+    "front": "+z",
+    "author": "Poly Haven (https://polyhaven.com/a/lightbulb_01)",
+    "source": "https://polyhaven.com/a/lightbulb_01",
+    "license": "CC0 1.0 (public domain)",
+    "note": "2026-11-12. Original in assets/models/originals/lights/polyhaven_lightbulb_01/; rotated 180° (base up) and decimated to 786 tris (many instances). 60 × 100 mm."
+  },
+  "light_lantern_brass": {
+    "role": "brass hanging diya lantern on a chain",
+    "name": "Brass diya lantern (Poly Haven 'Brass Diya Lantern', CC0)",
+    "file": "assets/models/lights/light_lantern_brass.glb",
+    "front": "+z",
+    "author": "Poly Haven (https://polyhaven.com/a/brass_diya_lantern)",
+    "source": "https://polyhaven.com/a/brass_diya_lantern",
+    "license": "CC0 1.0 (public domain)",
+    "note": "2026-11-12. Original in assets/models/originals/lights/polyhaven_brass_diya_lantern/ (gltf 1k → glb, unchanged). 12.7k tris; file size 0.12 × 0.38 m (lantern body 0.13 m) — fixtures.js scales it per use."
+  },
+  "light_sconce_black": {
+    "role": "black cone wall sconce on a bronze arm",
+    "name": "Black cone wall sconce (Poly Haven 'Industrial Wall Sconce', CC0)",
+    "file": "assets/models/lights/light_sconce_black.glb",
+    "front": "+z",
+    "author": "Poly Haven (https://polyhaven.com/a/industrial_wall_sconce)",
+    "source": "https://polyhaven.com/a/industrial_wall_sconce",
+    "license": "CC0 1.0 (public domain)",
+    "note": "2026-11-12. Original in assets/models/originals/lights/polyhaven_industrial_wall_sconce/ (gltf 1k → glb, unchanged). 9.8k tris, 0.15 × 0.34 × 0.25 m."
+  },
+  "light_pendant_globe": {
+    "role": "opal globe pendant on a rod",
+    "name": "Opal globe pendant (Poly Haven 'Modern Ceiling Lamp 01', CC0)",
+    "file": "assets/models/lights/light_pendant_globe.glb",
+    "front": "+z",
+    "author": "Poly Haven (https://polyhaven.com/a/modern_ceiling_lamp_01)",
+    "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+    "license": "CC0 1.0 (public domain)",
+    "note": "2026-11-12. Original in assets/models/originals/lights/polyhaven_modern_ceiling_lamp_01/ (gltf 1k → glb, unchanged). 5.6k tris."
+  },
+  "light_lamp_desk": {
+    "role": "balanced-arm desk lamp",
+    "name": "Balanced-arm desk lamp (Poly Haven 'Desk Lamp Arm 01', CC0)",
+    "file": "assets/models/lights/light_lamp_desk.glb",
+    "front": "+z",
+    "author": "Poly Haven (https://polyhaven.com/a/desk_lamp_arm_01)",
+    "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+    "license": "CC0 1.0 (public domain)",
+    "note": "2026-11-12. Original in assets/models/originals/lights/polyhaven_desk_lamp_arm_01/ (gltf 1k → glb, unchanged). 24k → 8.4k tris (scratch decim.py, ratio 0.35); the viewer recolours the arm (brass / black)."
+  },
+  "decor_plant_tall": {
+    "role": "decor: tall floor plant in a terracotta pot",
+    "name": "Potted plant 01 (Poly Haven)",
+    "file": "assets/models/decor/decor_plant_tall.glb",
+    "front": "+z",
+    "extent": [
+      0.587,
+      1.35,
+      0.633
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/potted_plant_01",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library: decimated copy of assets/polyhaven/potted_plant_01 (tools/glb_decor_extract.py, decimated 176k → 30k), textures ≤ 1024 JPEG; replaces drawn floor plants (fiddle fig, olive, bird of paradise …) via lib.autoDecor."
+  },
+  "decor_plant_big": {
+    "role": "decor: big leafy floor plant (syngonium) in a terracotta pot",
+    "name": "Potted plant 02 (Poly Haven)",
+    "file": "assets/models/decor/decor_plant_big.glb",
+    "front": "+z",
+    "extent": [
+      0.701,
+      0.842,
+      0.657
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/potted_plant_02",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library: decimated copy of assets/polyhaven/potted_plant_02 (tools/glb_decor_extract.py, decimated 70k → 24k), textures ≤ 1024 JPEG; replaces drawn floor plants (fiddle fig, olive, bird of paradise …) via lib.autoDecor."
+  },
+  "decor_figure_cat": {
+    "role": "decor: small figurine / collectible",
+    "name": "Concrete cat statue (Poly Haven)",
+    "file": "assets/models/decor/decor_figure_cat.glb",
+    "front": "+z",
+    "extent": [
+      0.153,
+      0.283,
+      0.25
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/concrete_cat_statue",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (stand-in for the drawn desk-wall figurines until the Sketchfab vinyl / chibi figures can be downloaded — quota 429); tools/glb_decor_extract.py, textures ≤ 512 JPEG."
+  },
+  "decor_figure_whale": {
+    "role": "decor: small figurine / collectible",
+    "name": "Bronze whale statue (Poly Haven)",
+    "file": "assets/models/decor/decor_figure_whale.glb",
+    "front": "+z",
+    "extent": [
+      0.932,
+      1.073,
+      1.366
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/bronze_whale_statue",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (stand-in for the drawn desk-wall figurines until the Sketchfab vinyl / chibi figures can be downloaded — quota 429); tools/glb_decor_extract.py, textures ≤ 512 JPEG."
+  },
+  "decor_figure_duck": {
+    "role": "decor: small figurine / collectible",
+    "name": "Rubber duck toy (Poly Haven)",
+    "file": "assets/models/decor/decor_figure_duck.glb",
+    "front": "+z",
+    "extent": [
+      0.214,
+      0.286,
+      0.3
+    ],
+    "author": "Poly Haven (https://polyhaven.com)",
+    "source": "https://polyhaven.com/a/rubber_duck_toy",
+    "license": "CC0 (Poly Haven) — no credit required",
+    "note": "2026-11-12 decor library (stand-in for the drawn desk-wall figurines until the Sketchfab vinyl / chibi figures can be downloaded — quota 429); tools/glb_decor_extract.py, textures ≤ 512 JPEG."
+  },
+  "B07VDD563W": {
+    "role": "dining table",
+    "name": "Movian Kyyvesi Dining Table, Oak Effect, black metal frame (shown at 1600 × 850)",
+    "brand": "Movian",
+    "extent_m": [
+      1.6,
+      0.758,
+      0.85
+    ],
+    "path": "W/B07VDD563W.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/abo/B07VDD563W.glb. tools/glb_dining_fit.py (piecewise 1.80 × 0.90 → 1.60 × 0.85) — 12.9k tris."
+  },
+  "B07HSJJF2X": {
+    "role": "dining table",
+    "name": "Amazon Brand – Stone & Beam Industrial Mango Wood Rectangle Dining Table, Black Metal Legs (shown at 1600 × 850)",
+    "brand": "Stone & Beam",
+    "extent_m": [
+      1.6,
+      0.767,
+      0.85
+    ],
+    "path": "X/B07HSJJF2X.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/abo/B07HSJJF2X.glb. tools/glb_dining_fit.py (piecewise 1.81 → 1.60 × 0.85) — 1k tris."
+  },
+  "B07B7BX336": {
+    "role": "dining bench",
+    "name": "Amazon Brand – Rivet Boundary Mid-Century Modern Dining Kitchen Wood Bench, 18 Inch Height, Brown (shown at 1400 × 360)",
+    "brand": "Rivet",
+    "extent_m": [
+      1.4,
+      0.45,
+      0.36
+    ],
+    "path": "6/B07B7BX336.glb",
+    "source": "Amazon Berkeley Objects (ABO), https://amazon-berkeley-objects.s3.amazonaws.com/index.html",
+    "license": "CC BY-NC 4.0 (non-commercial)",
+    "front": "+z",
+    "note": "2026-11-12 dining slot (layouts/living-and-dining/dining.js), compact 1.60 × 0.85 table for the 2 + 2 + 1 + 1 plan. Original in assets/models/originals/dining/abo/B07B7BX336.glb. tools/glb_dining_fit.py (fitted 1.18 × 0.46 × 0.46 → 1.40 × 0.36 × 0.45 so it slides under a 1.60 table) — 4.7k tris."
+  },
+  "bath_bottle_amber": {
+    "role": "amber-glass pump bottle (shower niche / vanity)",
+    "name": "Amber glass pump bottle (\"cosmetic bottle\" by Roberto Domínguez)",
+    "file": "assets/models/bath/bottle_amber.glb",
+    "front": "+z",
+    "author": "Roberto Domínguez / vmmaniac (https://sketchfab.com/vmmaniac)",
+    "source": "https://sketchfab.com/3d-models/cosmetic-bottle-527d7cbaa4a343a5916efd8a106aafb5",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom props (lib.bathProp). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (front +z, transforms baked, real size); scaled to 0.21 m tall (0.074 Ø), 6.3k tris; label + pump materials de-metalled and the glass made amber in code."
+  },
+  "bath_bottle_pump": {
+    "role": "frosted plastic pump bottle with label",
+    "name": "Pump bottle (\"Pump Press Bottle\" by chohsunlu)",
+    "file": "assets/models/bath/bottle_pump.glb",
+    "front": "+z",
+    "author": "chohsunlu (https://sketchfab.com/chohsunlu)",
+    "source": "https://sketchfab.com/3d-models/pump-press-bottle-36f768d11a6342b7b36a121e014f521e",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom props (lib.bathProp). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (front +z, transforms baked, real size); ground plane dropped; scaled to 0.23 m tall (0.08 Ø), 5.4k tris; body tinted per variant in code."
+  },
+  "bath_toilet_roll": {
+    "role": "toilet paper roll",
+    "name": "Toilet paper roll (\"CC0 - Toilet Paper Roll\" by plaggy)",
+    "file": "assets/models/bath/toilet_roll.glb",
+    "front": "+z",
+    "author": "plaggy (https://sketchfab.com/plaggy)",
+    "source": "https://sketchfab.com/3d-models/cc0-toilet-paper-roll-6d5284b842434413a17133f7bf259669",
+    "license": "CC0 per the author's description; Sketchfab lists CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom props (lib.bathProp). Original in assets/models/originals/bath_fittings/. Processed with tools/glb_bath_fitting.py (front +z, transforms baked, real size); real size 0.11 Ø × 0.098 m, 456 tris; textures → 512 px JPEG."
+  },
+  "bath_basin_mixer": {
+    "role": "tall basin mixer for vessel basins (side lever)",
+    "name": "GROHE Eurosmart Cosmopolitan basin mixer L-size 32830001 (trendforward)",
+    "file": "assets/models/bath/basin_mixer.glb",
+    "front": "+z",
+    "author": "trendforward (https://sketchfab.com/trendforward)",
+    "source": "https://sketchfab.com/3d-models/grohe-g-32830001-c1cadb0b6f3e495f8a9f061e3613785a",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 bathroom fittings (lib.bathFitting kind basin). Original in assets/models/originals/bath_fittings/. tools/glb_bath_fitting.py --front +x (spout → +z), flat black seal disc dropped; real size 0.303 m tall, spout reach 0.185 m, 7.8k tris."
+  },
+  "groc_apple": {
+    "role": "fridge grocery: apple",
+    "name": "Apple (Poly Haven food_apple_01)",
+    "file": "assets/models/groceries/groc_apple.glb",
+    "front": "+z",
+    "author": "Poly Haven",
+    "source": "https://polyhaven.com/a/food_apple_01",
+    "license": "CC0",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_lime": {
+    "role": "fridge grocery: lime / Indian lemon",
+    "name": "Lime (Poly Haven food_lime_01)",
+    "file": "assets/models/groceries/groc_lime.glb",
+    "front": "+z",
+    "author": "Poly Haven",
+    "source": "https://polyhaven.com/a/food_lime_01",
+    "license": "CC0",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_pomegranate": {
+    "role": "fridge grocery: pomegranate",
+    "name": "Pomegranate (Poly Haven food_pomegranate_01)",
+    "file": "assets/models/groceries/groc_pomegranate.glb",
+    "front": "+z",
+    "author": "Poly Haven",
+    "source": "https://polyhaven.com/a/food_pomegranate_01",
+    "license": "CC0",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_mango": {
+    "role": "fridge grocery: mango",
+    "name": "Mango (\"Small Mango #2\" by mjkzz, via Meerschaum Digital pack)",
+    "file": "assets/models/groceries/groc_mango.glb",
+    "front": "+z",
+    "author": "mjkzz / Meerschaum Digital",
+    "source": "Meerschaum Digital \"Game Ready Fruit & Vegetable Asset Pack\" (https://sketchfab.com/3d-models/game-ready-fruit-vegetable-asset-pack-9846beef2c6b46caadc4a547a4dcd144)",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_capsicum": {
+    "role": "fridge grocery: capsicum (bell pepper)",
+    "name": "Red bell pepper (\"Paprika\" by nedo, via Meerschaum Digital pack)",
+    "file": "assets/models/groceries/groc_capsicum.glb",
+    "front": "+z",
+    "author": "nedo / Meerschaum Digital",
+    "source": "Meerschaum Digital \"Game Ready Fruit & Vegetable Asset Pack\" (https://sketchfab.com/3d-models/game-ready-fruit-vegetable-asset-pack-9846beef2c6b46caadc4a547a4dcd144)",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_carrot": {
+    "role": "fridge grocery: carrot",
+    "name": "Carrot (Moshe Caine, via Meerschaum Digital pack)",
+    "file": "assets/models/groceries/groc_carrot.glb",
+    "front": "+z",
+    "author": "Moshe Caine / Meerschaum Digital",
+    "source": "Meerschaum Digital \"Game Ready Fruit & Vegetable Asset Pack\" (https://sketchfab.com/3d-models/game-ready-fruit-vegetable-asset-pack-9846beef2c6b46caadc4a547a4dcd144)",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_cabbage": {
+    "role": "fridge grocery: cabbage / leafy greens",
+    "name": "Cabbage (Yu, via Meerschaum Digital pack)",
+    "file": "assets/models/groceries/groc_cabbage.glb",
+    "front": "+z",
+    "author": "Yu / Meerschaum Digital",
+    "source": "Meerschaum Digital \"Game Ready Fruit & Vegetable Asset Pack\" (https://sketchfab.com/3d-models/game-ready-fruit-vegetable-asset-pack-9846beef2c6b46caadc4a547a4dcd144)",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_mandarin": {
+    "role": "fridge grocery: orange (mandarin)",
+    "name": "Mandarin (Yu, via Meerschaum Digital pack)",
+    "file": "assets/models/groceries/groc_mandarin.glb",
+    "front": "+z",
+    "author": "Yu / Meerschaum Digital",
+    "source": "Meerschaum Digital \"Game Ready Fruit & Vegetable Asset Pack\" (https://sketchfab.com/3d-models/game-ready-fruit-vegetable-asset-pack-9846beef2c6b46caadc4a547a4dcd144)",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_tomato": {
+    "role": "fridge grocery: tomato",
+    "name": "\"4K Tomato Photogrammetry 3D Model - Low poly\" (Tayfun Özen)",
+    "file": "assets/models/groceries/groc_tomato.glb",
+    "front": "+z",
+    "author": "Tayfun Özen",
+    "source": "https://sketchfab.com/3d-models/4k-tomato-photogrammetry-3d-model-low-poly-e569c4763db04a32b2bc23361b82b3f0",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "groc_cucumber": {
+    "role": "fridge grocery: cucumber",
+    "name": "\"Cucumber (Game Ready / 2K PBR)\" (Meerschaum Digital)",
+    "file": "assets/models/groceries/groc_cucumber.glb",
+    "front": "+z",
+    "author": "Meerschaum Digital",
+    "source": "https://sketchfab.com/3d-models/cucumber-game-ready-2k-pbr-389e61e3fd1e4eacad0000f2e7c31f83",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 fridge groceries (layouts/kitchen/groceries.js). Original in assets/models/originals/groceries/. tools/glb_decor_extract.py: real size, base on the floor, centred, decimated to <= 2.8k tris; textures -> 512 px JPEG (glb_repack_textures.py)."
+  },
+  "light_chandelier_globes": {
+    "role": "brass 6-arm globe chandelier",
+    "name": "Brass globe chandelier (\"803263 Globo Lightstar chandelier\" by LIGHTSTAR GROUP, CC BY 4.0)",
+    "file": "assets/models/lights/light_chandelier_globes.glb",
+    "front": "+z",
+    "author": "LIGHTSTAR GROUP (https://sketchfab.com/LIGHT_STAR_GROUP)",
+    "source": "https://sketchfab.com/3d-models/803263-globo-lightstar-chandelier-382cc96a895c4a9095f337868fb7fe7b",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_chandelier/model.glb; Globo 803263: scaled mm → m, globes re-materialed 'globe_glass' (viewer: clear transmission-free glass), one Poly Haven Lightbulb 01 (CC0, decimated, 0.8×) inside each globe ('bulb_glow' / 'socket_metal'), scratch chand.py; 0.65 × 0.95 m (hang point = canopy top)."
+  },
+  "light_sconce_shade": {
+    "role": "brass swing-arm wall sconce with a fabric drum shade",
+    "name": "Brass swing-arm sconce, fabric shade (\"Wall Lamp - 2048px²\" by Mark Peters, CC BY 4.0)",
+    "file": "assets/models/lights/light_sconce_shade.glb",
+    "front": "+z",
+    "author": "Mark Peters (https://sketchfab.com/mark-peters)",
+    "source": "https://sketchfab.com/3d-models/wall-lamp-2048px2-487c69d1748c46d2b3cc433fe6885a5e",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_sconce_brass/model.glb; transforms baked (scratch norm.py), 2048 px PNG textures → 1024 (tools/glb_repack_textures.py); real size 0.159 × 0.295 × 0.279 m, wall plate at the back, front +z."
+  },
+  "light_sconce_globe": {
+    "role": "brass wall sconce: cord-hung opal globe in a brass ring",
+    "name": "Brass globe wall sconce (\"CWI Davinci Sconce\" by Dallas Market Center, CC BY 4.0)",
+    "file": "assets/models/lights/light_sconce_globe.glb",
+    "front": "+z",
+    "author": "Dallas Market Center (https://sketchfab.com/DallasMarketCenter)",
+    "source": "https://sketchfab.com/3d-models/cwi-davinci-sconce-069804a92fe6439f9823a29b5a5f89e0",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_globe_sconce/model.glb; transforms baked; 0.29 × 0.73 × 0.31 m, wall plate at the back, front +z; the viewer scales it per use."
+  },
+  "light_pendant_cage": {
+    "role": "brass wire cage (globe) pendant",
+    "name": "Brass wire globe pendant (\"Lucide DANZA - Pendant light - Matt Gold / Brass\" by Lucide Lighting, CC BY 4.0)",
+    "file": "assets/models/lights/light_pendant_cage.glb",
+    "front": "+z",
+    "author": "Lucide Lighting (https://sketchfab.com/Lucidelighting)",
+    "source": "https://sketchfab.com/3d-models/lucide-danza-pendant-light-matt-gold-brass-3f8bd11403b8457eb8a59a00cc98b987",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_cage/model.glb; transforms baked; wire cage decimated 24k → 8.4k tris (scratch decim_mat.py), total 23.6k; Ø 0.40 × 1.20 m incl. cord (viewer stretches / shortens the cord)."
+  },
+  "light_pendant_cone": {
+    "role": "metal dome pendant on a rod",
+    "name": "Dome pendant (\"765017 Loft Lightstar pendant lamp\" by LIGHTSTAR GROUP, CC BY 4.0)",
+    "file": "assets/models/lights/light_pendant_cone.glb",
+    "front": "+z",
+    "author": "LIGHTSTAR GROUP (https://sketchfab.com/LIGHT_STAR_GROUP)",
+    "source": "https://sketchfab.com/3d-models/765017-loft-lightstar-pendant-lamp-6c5d2974e3584416b9f35fdfe7a32132",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_cone/model.glb; mm → m; 0.147 Ø × 0.52 m incl. rod; the viewer recolours the shade (white / black) and sets the rod length."
+  },
+  "light_lamp_mushroom": {
+    "role": "mushroom table lamp (cap + fluted base)",
+    "name": "Mushroom table lamp (\"Videl\" by MisterWils, CC BY 4.0)",
+    "file": "assets/models/lights/light_lamp_mushroom.glb",
+    "front": "+z",
+    "author": "MisterWils (https://sketchfab.com/misterwils)",
+    "source": "https://sketchfab.com/3d-models/videl-ec75e679ee5443238eaa4d5d1c1c4508",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_mushroom/model.glb; transforms baked; 0.264 Ø × 0.44 m; the viewer scales it per use."
+  },
+  "light_lamp_table": {
+    "role": "table lamp: ceramic vase base + fabric bell shade",
+    "name": "Table lamp, fabric shade (\"Table Lamp 01\" by Nick Havas, CC BY 4.0)",
+    "file": "assets/models/lights/light_lamp_table.glb",
+    "front": "+z",
+    "author": "Nick Havas (https://sketchfab.com/nickhavas)",
+    "source": "https://sketchfab.com/3d-models/table-lamp-01-6c395859886f405fb065b31b3e41d680",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_table_lamp/model.glb; cm → m; the single atlas material split so the shade has its own material 'lamp_shade' (scratch lampsplit.py); 0.275 Ø × 0.467 m."
+  },
+  "light_lantern_candle": {
+    "role": "black metal + glass candle lantern",
+    "name": "Candle lantern (\"Candle Lantern\" by Laetitia Irata, CC BY 4.0)",
+    "file": "assets/models/lights/light_lantern_candle.glb",
+    "front": "+z",
+    "author": "Laetitia Irata (https://sketchfab.com/LaetitiaIrata)",
+    "source": "https://sketchfab.com/3d-models/candle-lantern-dd0a255416fa47ddb9e5c179d86ef437",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_candle_lantern/model.glb; mm → m; 0.197 × 0.361 m; the candle glows."
+  },
+  "light_chandelier_ring": {
+    "role": "opal globe cluster on brass rings (pendant)",
+    "name": "Globe ring chandelier (\"815091 Globo Lightstar Chandelier\" by LIGHTSTAR GROUP, CC BY 4.0)",
+    "file": "assets/models/lights/light_chandelier_ring.glb",
+    "front": "+z",
+    "author": "LIGHTSTAR GROUP (https://sketchfab.com/LIGHT_STAR_GROUP)",
+    "source": "https://sketchfab.com/3d-models/815091-globo-lightstar-chandelier-163b3156d0ef4d89aecd52e3f7888b93",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 lights pass (Sketchfab download). Original in assets/models/originals/lights/sketchfab_ring/model.glb; ×0.25 to metres (≈ 0.68 × 0.76 m); the viewer scales it per use."
+  },
+  "microwave_steel_mustafa": {
+    "role": "microwave oven (door opens)",
+    "name": "Microwave Oven, stainless + black glass (MustafaYerebasmaz)",
+    "file": "assets/models/microwave_steel_mustafa.glb",
+    "front": "+z",
+    "author": "MustafaYerebasmaz (https://sketchfab.com/MustafaYerebasmaz)",
+    "source": "https://sketchfab.com/3d-models/microwave-oven-3421e492257f40959859104f46128304",
+    "license": "CC BY 4.0 — credit the author",
+    "note": "2026-11-12 kitchen (owner: \"choose better ones, which open\"). Original in assets/models/originals/microwave_mustafa/. tools/glb_fridge_split.py microwave 0.342: cm → m (real size 0.549 × 0.342 × 0.488), nodes body (+ glass turntable) / door (+ handle); door mover + cavity built in layouts/kitchen/appliances.js. Replaces haiven_microwave as the default (that file is kept as fallback)."
+  },
+  "decor_jar_tall": {
+    "role": "kitchen: tall glass storage jar, marble lid",
+    "name": "Tall glass storage jar, marble lid (\"Glass Jar with Marble Lid 2.0\" by InGameStudio)",
+    "file": "assets/models/decor/decor_jar_tall.glb",
+    "front": "+z",
+    "extent": [
+      0.124,
+      0.26,
+      0.124
+    ],
+    "author": "InGameStudio (https://sketchfab.com/ingamestudio)",
+    "source": "https://sketchfab.com/3d-models/glass-jar-with-marble-lid-20-f5383b6b32eb4439b874473b6d52df0c",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/jar_marble/. tools/glb_decor_extract.py — tall jar of the 3-jar set; textures ≤ 512 px JPEG."
+  },
+  "decor_jar_mid": {
+    "role": "kitchen: medium glass storage jar, marble lid",
+    "name": "Medium glass storage jar, marble lid (\"Glass Jar with Marble Lid 2.0\" by InGameStudio)",
+    "file": "assets/models/decor/decor_jar_mid.glb",
+    "front": "+z",
+    "extent": [
+      0.126,
+      0.2,
+      0.126
+    ],
+    "author": "InGameStudio (https://sketchfab.com/ingamestudio)",
+    "source": "https://sketchfab.com/3d-models/glass-jar-with-marble-lid-20-f5383b6b32eb4439b874473b6d52df0c",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/jar_marble/. tools/glb_decor_extract.py — medium jar of the set; textures ≤ 512 px JPEG."
+  },
+  "decor_jar_short": {
+    "role": "kitchen: short glass storage jar, marble lid",
+    "name": "Short glass storage jar, marble lid (\"Glass Jar with Marble Lid 2.0\" by InGameStudio)",
+    "file": "assets/models/decor/decor_jar_short.glb",
+    "front": "+z",
+    "extent": [
+      0.131,
+      0.14,
+      0.131
+    ],
+    "author": "InGameStudio (https://sketchfab.com/ingamestudio)",
+    "source": "https://sketchfab.com/3d-models/glass-jar-with-marble-lid-20-f5383b6b32eb4439b874473b6d52df0c",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/jar_marble/. tools/glb_decor_extract.py — short jar of the set; textures ≤ 512 px JPEG."
+  },
+  "decor_jar_clip": {
+    "role": "kitchen: clip-top glass jar (spices / pulses)",
+    "name": "Clip-top glass jar (spices / pulses) (\"Brocal Quadra Jar\" by Jorge.Figueroa)",
+    "file": "assets/models/decor/decor_jar_clip.glb",
+    "front": "+z",
+    "extent": [
+      0.129,
+      0.18,
+      0.099
+    ],
+    "author": "Jorge.Figueroa (https://sketchfab.com/Jorge.Figueroa)",
+    "source": "https://sketchfab.com/3d-models/brocal-quadra-jar-978cc1d106b04c6791ae45aab557f909",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/brocal_jar/. tools/glb_decor_extract.py — whole model; textures ≤ 512 px JPEG."
+  },
+  "decor_knife_block": {
+    "role": "kitchen: wooden knife block with knives",
+    "name": "Wooden knife block with knives (\"Kitchen Knives Block\" by Will Adams)",
+    "file": "assets/models/decor/decor_knife_block.glb",
+    "front": "+z",
+    "extent": [
+      0.203,
+      0.32,
+      0.419
+    ],
+    "author": "Will Adams (https://sketchfab.com/WillAdams)",
+    "source": "https://sketchfab.com/3d-models/kitchen-knives-block-838c5fbd4ec34f23abae67d89c91f8a0",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/knife_block/. tools/glb_decor_extract.py — whole model; textures ≤ 512 px JPEG."
+  },
+  "decor_figure_adventurer": {
+    "role": "decor: collectible figurine on a round base (generic adventurer)",
+    "name": "Collectible figurine on a round base (generic adventurer) (\"Adventurer Character - Stylised Figurine [MESHY]\" by Ethan Cox)",
+    "file": "assets/models/decor/decor_figure_adventurer.glb",
+    "front": "+z",
+    "extent": [
+      0.089,
+      0.16,
+      0.089
+    ],
+    "author": "Ethan Cox (https://sketchfab.com/EthanfromEngland)",
+    "source": "https://sketchfab.com/3d-models/adventurer-character-stylised-figurine-meshy-90dc24a7e3d844aeb3947c158017420f",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/adventurer/. tools/glb_decor_extract.py — decimated 30k → 12k; textures ≤ 512 px JPEG."
+  },
+  "decor_figure_vinyl": {
+    "role": "decor: vinyl art-toy figure (generic)",
+    "name": "Vinyl art-toy figure (generic) (\"Vinyl Art Toy Model\" by danepaulson)",
+    "file": "assets/models/decor/decor_figure_vinyl.glb",
+    "front": "+z",
+    "extent": [
+      0.096,
+      0.14,
+      0.073
+    ],
+    "author": "danepaulson (https://sketchfab.com/danepaulson)",
+    "source": "https://sketchfab.com/3d-models/vinyl-art-toy-model-53aa0565d4164c7aa21d8fb405fb84c5",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/vinyl_toy/. tools/glb_decor_extract.py — whole model; textures ≤ 512 px JPEG."
+  },
+  "decor_plush_a": {
+    "role": "decor: chibi plush / collectible figure (generic)",
+    "name": "Chibi plush / collectible figure (generic) (\"Plush Toys Collection - Game Ready\" by Melon Polygons)",
+    "file": "assets/models/decor/decor_plush_a.glb",
+    "front": "+z",
+    "extent": [
+      0.133,
+      0.15,
+      0.106
+    ],
+    "author": "Melon Polygons (https://sketchfab.com/Melonpolygons)",
+    "source": "https://sketchfab.com/3d-models/plush-toys-collection-game-ready-a8621246f00c47a0800b4079775249d7",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/plush_toys/. tools/glb_decor_extract.py — one figure of the 4 (loose-part split), stray parts dropped; textures ≤ 512 px JPEG."
+  },
+  "decor_bunny": {
+    "role": "decor: soft-toy bunny (replaces the drawn teddies)",
+    "name": "Soft-toy bunny (replaces the drawn teddies) (\"Cute Bunny\" by Minimoku)",
+    "file": "assets/models/decor/decor_bunny.glb",
+    "front": "+z",
+    "extent": [
+      0.114,
+      0.2,
+      0.083
+    ],
+    "author": "Minimoku (https://sketchfab.com/minimoku)",
+    "source": "https://sketchfab.com/3d-models/cute-bunny-7d30845d69c4474ebeddd177df6b7f02",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/bunny/. tools/glb_decor_extract.py — left bunny of the pair; textures ≤ 512 px JPEG."
+  },
+  "decor_speaker": {
+    "role": "electronics: bookshelf speaker",
+    "name": "Bookshelf speaker (\"OOGOU A52 Speakers Black and White\" by Vilad)",
+    "file": "assets/models/decor/decor_speaker.glb",
+    "front": "+z",
+    "extent": [
+      0.072,
+      0.18,
+      0.08
+    ],
+    "author": "Vilad (https://sketchfab.com/Vilad)",
+    "source": "https://sketchfab.com/3d-models/oogou-a52-speakers-black-and-white-c09ac57f5a5644adb81d1173dcf101e9",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/speakers_pair/. tools/glb_decor_extract.py — one speaker of the pair, decimated to 8k, cones +z; textures ≤ 512 px JPEG."
+  },
+  "decor_router": {
+    "role": "electronics: Wi-Fi router",
+    "name": "Wi-fi router (\"Modern Wifi Router\" by Dominik Biały)",
+    "file": "assets/models/decor/decor_router.glb",
+    "front": "+z",
+    "extent": [
+      0.165,
+      0.18,
+      0.237
+    ],
+    "author": "Dominik Biały (https://sketchfab.com/crazyyuan)",
+    "source": "https://sketchfab.com/3d-models/modern-wifi-router-034ca6b2dc064211bd1950ceb377d140",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/router/. tools/glb_decor_extract.py — whole model; textures ≤ 512 px JPEG."
+  },
+  "decor_wall_clock": {
+    "role": "decor: round wall clock",
+    "name": "Round wall clock (\"Wall Clock\" by FelipeMSX)",
+    "file": "assets/models/decor/decor_wall_clock.glb",
+    "front": "+z",
+    "extent": [
+      0.3,
+      0.3,
+      0.024
+    ],
+    "author": "FelipeMSX (https://sketchfab.com/felipeprodev)",
+    "source": "https://sketchfab.com/3d-models/wall-clock-2e964ac0242e4b1789adfd9549c653dc",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "2026-11-12 decor library. Original in assets/models/originals/decor/wall_clock/. tools/glb_decor_extract.py — face +z, 0.30 m; textures ≤ 512 px JPEG."
+  },
+  "ps5_console": {
+    "role": "game console (PS5, standing)",
+    "name": "PS5 console (\"PS5\" by rtql8d)",
+    "file": "assets/models/ps5_console.glb",
+    "front": "+z",
+    "author": "rtql8d (https://sketchfab.com/rtql8d)",
+    "source": "https://sketchfab.com/3d-models/ps5-d788de3735964151a3e24fd59c0f1956",
+    "license": "CC BY 4.0 — credit the author (http://creativecommons.org/licenses/by/4.0/)",
+    "note": "owner pick 2026-11-12 (\"ps5 doesn't look real, use this\"); downloaded with tools/sketchfab_fetch.py; original in assets/models/originals/ps5_rtql8d/. Original (disc) PS5 standing on its stand; disc slot, USB ports and blue light bar on the +z end. Transforms baked, uniform x0.1772 -> 0.358 m tall (the PS5 Slim height the console bays are sized for), body 0.100 W, stand 0.131 W, 0.231 D. 12.6k tris, no textures."
   }
 }

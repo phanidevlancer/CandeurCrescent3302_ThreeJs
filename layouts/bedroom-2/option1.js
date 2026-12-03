@@ -6,6 +6,53 @@
 // The desk = their "Computer Desk" model (draakon_4d, CC BY 4.0) at exactly the owners' desk size and place (1600 × 700, top 0.74).
 // v1 bed (world): mattress x 1.81–3.33, z −8.25…−6.27; frame + runner x 1.79–3.37 (+ teak / jute bits to x 4.06), y ≤ 0.85.
 // The east wardrobe starts at x 4.07 and the room's north wall is z −8.313.
+import { ROOM_ACS, addRoomAC } from '../aircon.js';
+import { buildCharcoalShelfWall, DESKWALL_REF, buildSlatFeatureWall, SLAT_REFS, buildGamingDeskWall, GAMING_REF } from './deskwall.js';
+import { buildDeskWestWall, WEST_ORIGIN } from './westwall.js';
+import { buildRetroDeskWall, buildRetroWestWall, RETRO_REF } from './retrowall.js';
+import { buildMoonDeskWall, buildMoonWestWall, MOON_REF } from './moonwall.js';
+
+// ⇄ Desk wall (owner 2026-11-12: "give this as another computer wall option, don't change my existing computer setup, only the wall")
+const DESK_WALLS = [
+  { id: 'dark-slats', ref: 'references/bedroom-2/2026-11-10_dark-study-slat-wall.png', name: 'Dark study wall · walnut slats + blueprints (as built)', summary: 'Deep charcoal-green wall, a tall walnut slat panel at the west end with a long walnut shelf, hanging planter, framed sci-fi blueprints, a slat panel with a small shelf and retro radio, Edison pipe lamp, cove wash.', search: ['dark green study wall wood slats', 'walnut slat wall desk'] },
+  { id: 'charcoal-shelves', ref: DESKWALL_REF, name: 'Charcoal wall · floating walnut shelves, city maps, plants',
+    summary: 'Owner reference, wall only (desk, monitor, keyboard, mouse, PC, laptop stand and chair unchanged): matt charcoal wall end to end; three floating walnut shelves at staggered heights with warm LED under each: two small speakers and a plant over the laptop, headphones on a stand and a slim speaker over the PC, a snake plant, succulents and a bonsai over the monitor; four black-and-white city-map prints in pale frames; a black planter with a wire cage on a high wall bracket; a trailing pothos in a jute basket hanging beside the desk; warm LED glow on the wall right behind the desk top. The door-leaf zone by the door stays flat paint.',
+    search: ['dark wall desk setup floating wood shelves', 'charcoal office wall walnut shelves plants', 'city map prints home office', 'minimal desk setup black wall LED', 'hanging plant bracket wall office'] },
+  // owner 2026-11-12: "design these 2 options as well" (two walnut-slat feature wall references)
+  { id: 'slat-frame-shelf', ref: SLAT_REFS.shelf, name: 'Walnut slat frame + lit shelf, calligraphy print',
+    summary: 'Owner reference, wall only (computer setup unchanged): warm charcoal-brown centre panel behind the desk between two vertical walnut slat panels (20 mm slats, 15 mm gaps) with warm LED glowing from behind the slats onto the centre; a slim off-white bulkhead across the top with an LED cove under it; a floating walnut shelf at 1.72 m with LED under it carrying a framed black-and-white calligraphy print, a figurine, small plants, a white box and a trailing pothos falling over the slats; glow behind the desk top. The door side of the wall stays plain warm off-white.',
+    search: ['walnut slat wall desk setup LED', 'gaming setup wall wooden slats backlit', 'floating shelf above monitor LED', 'dark accent wall slats both sides desk', 'cove light bulkhead desk wall'] },
+  { id: 'slat-frame-triptych', ref: SLAT_REFS.triptych, name: 'Walnut slat frame + sports-car triptych',
+    summary: 'Owner reference, wall only (computer setup unchanged): dark charcoal centre panel between two vertical walnut slat panels with warm LED glowing from behind the slats, an off-white bulkhead with an LED cove under it, glow behind the desk, and a three-panel sports-car artwork (original art in red, black and blue, no brand names or logos) centred above the monitor.',
+    search: ['triptych car art gaming wall', 'walnut slat panels desk wall LED', 'sports car canvas set of 3 office', 'charcoal wall gaming setup slats'] },
+  // owner 2026-11-12: one sheet with five desk-wall designs — "design all these as individual options" (deskwall.js buildGamingDeskWall).
+  // Common to all five: wall only (computer setup unchanged), feature strip at the WEST end, two floating black shelves with real LED
+  // light under them (FOCUS BUILD WIN REPEAT print, figurines, landscape photo, small plants, trailing pothos), warm LED line along the
+  // top wall to wall, floor glow, switch plate; the west wall to the toilet door continues each design (westwall.js).
+  { id: 'dark-concrete', ref: GAMING_REF, name: 'Dark gaming vibe · dark flutes + concrete',
+    summary: 'Owner sheet design 1, wall only (desk, monitor, keyboard, mouse, PC, laptop stand and chair unchanged): dark concrete-texture wallpaper from the door to the west end (mottled, with pores), a 0.38 m strip of real charcoal fluted panels (28 mm rounded flutes) at the west end that turns the corner onto the west wall, a warm LED line in that corner grazing the flutes, two floating matt-black shelves above the monitor with LED under each (upper: trailing pothos, small plant, figurine, framed black FOCUS BUILD WIN REPEAT print, black speaker; lower: framed landscape photo, plant, figurine, two tiny plants), a warm LED line along the top of the wall from wall to wall, floor glow along the skirting, a white switch plate by the PC, black skirting. West wall: same wallpaper and flutes, a tall framed game-pad print and the top LED line. All light is real (LED lines + area lights), no glow planes.',
+    search: ['dark gaming room wall fluted panels concrete wallpaper', 'gaming desk setup floating shelves LED', 'charcoal fluted wall panel LED strip', 'concrete wallpaper gaming room', 'focus build win repeat poster'] },
+  { id: 'warm-beige', ref: GAMING_REF, name: 'Modern warmth · wood slats + beige texture',
+    summary: 'Owner sheet design 2, wall only (computer setup unchanged): beige fine-relief textured wallpaper from the door to the west end, a 0.38 m panel of walnut slats on a dark backing at the west end that turns the corner onto the west wall, two floating black shelves with warm LED under each (trailing pothos, plants, figurines, FOCUS BUILD WIN REPEAT print, framed landscape photo, black speaker), a warm LED line along the top from wall to wall, floor glow along the skirting, a switch plate, black skirting. West wall: the same wallpaper and slats with a tall framed warm dune photograph and the top LED line.',
+    search: ['wood slat wall beige wallpaper desk setup', 'warm minimal gaming setup wood slats', 'textured beige wallpaper study wall', 'floating black shelves LED desk'] },
+  { id: 'tech-hex', ref: GAMING_REF, name: 'Tech gaming look · black hex + red edge',
+    summary: 'Owner sheet design 3, wall only (computer setup unchanged): black geometric hexagon wallpaper with slightly raised outlines from the door to the west end, a 0.38 m strip of black fluted panels at the west end that turns the corner, a red LED accent line in the west corner washing the flutes red (it stays red in every mood; only its brightness follows), two floating black shelves with warm LED under each (pothos, plants, figurines, FOCUS BUILD WIN REPEAT print, landscape photo, speaker), a warm LED line along the top from wall to wall, floor glow, a switch plate. West wall: hex wallpaper, the black flutes, a tall red-and-grey circuit-line print and the top LED line.',
+    search: ['black hexagon wallpaper gaming room', 'gaming setup red LED accent fluted panel', 'black geometric wallpaper desk wall', 'tech gaming room wall ideas'] },
+  { id: 'light-marble', ref: GAMING_REF, name: 'Light & clean · pale flutes + white marble',
+    summary: 'Owner sheet design 4, wall only (computer setup unchanged): subtle white-marble wallpaper (soft grey veins) from the door to the west end, a 0.38 m strip of real pale-oak fluted panels at the west end that turns the corner, two floating black shelves with warm LED under each (pothos, plants, figurines, FOCUS BUILD WIN REPEAT print, landscape photo, speaker), a warm LED line along the top from wall to wall, floor glow, a switch plate, white skirting. West wall: marble wallpaper, the pale flutes, a tall misty-mountain photograph in a white mount and the top LED line.',
+    search: ['white marble wallpaper desk setup', 'light oak fluted panel wall study', 'clean minimal desk wall marble', 'pale wood fluted wall LED'] },
+  { id: 'industrial-concrete', ref: GAMING_REF, name: 'Industrial edge · concrete panels + walnut slats',
+    summary: 'Owner sheet design 5, wall only (computer setup unchanged): grey concrete panels (0.6 × 1.2 m with fine joints and form-tie dots) wall to wall, a 1.6 m field of vertical walnut slats on a dark backing as the centre accent behind the desk with warm LED lines at both edges grazing the slats, two floating black shelves across the slats with warm LED under each (pothos, plants, figurines, FOCUS BUILD WIN REPEAT print, landscape photo, speaker), a warm LED line along the top from wall to wall, floor glow behind the desk, a switch plate. West wall: concrete panels, a slim walnut slat column with an LED edge beside the toilet door, a tall misty-mountain photograph and the top LED line.',
+    search: ['concrete panel wall walnut slats desk', 'industrial gaming setup concrete wall', 'microcement wall wood slat accent LED', 'concrete effect wall panels study'] },
+  // owner reference 2026-11-12: "add this as one of the computer wall options" (retrowall.js) — wall only, computer setup unchanged
+  { id: 'retro-pegboard', ref: RETRO_REF, name: 'Retro posters + pegboard side wall',
+    summary: 'Owner reference, wall only (desk, monitor, keyboard, mouse, PC, laptop stand and chair unchanged): warm light-grey matt walls on the desk wall and the west wall to the toilet door, warm-white skirting, a warm LED line under the ceiling cove turning the corner with real light washing down both walls; two large black-framed retro posters above the monitor (original art: a stylised rocket lift-off print with a 2019–2026 dates band, and a layered orange-red sunset-circle print); on the west wall a white two-panel pegboard (real 25 mm hole grid, 1.06–1.98 m) with two mechanical keyboards leaning on white ledges, two game controllers in hook cradles, headphones and a coiled cable on hooks, a small black shelf with a trailing pothos and a small wooden speaker, a pen cup, and a black felt PLAYER ONE pennant with an orange chevron above it; two flat retro prints (PRESS START, GOOD VIBES) on the door side where the door folds. Not built (not wall): the drawer-pedestal desk, chair, carpet, shoe boxes and desk-top props; the reference\'s team pennant and brand / mission names are replaced by original generic art.',
+    search: ['pegboard gaming setup keyboards wall', 'retro poster gaming desk setup', 'white pegboard headphones controllers', 'sunset circle poster orange', 'rocket launch retro poster', 'felt pennant gaming room', 'warm grey wall cove light desk'] },
+  // owner reference 2026-11-12 (second): "add this as one of the computer wall options" (moonwall.js) — wall only, computer setup unchanged
+  { id: 'charcoal-moon-pipe', ref: MOON_REF, name: 'Charcoal wall · moon-phase slat art + pipe shelves',
+    summary: 'Owner reference, wall only (desk, monitor, keyboard, mouse, PC, laptop stand and chair unchanged): matt charcoal-grey paint on the desk wall and the west wall to the toilet door, white skirting, a warm LED line under the ceiling cove with real light washing down; a 1.2 × 0.5 m black slatted wall-art panel centred over the monitor (horizontal slats in the centre band, chevron diagonal slats in both end fields) with five natural-oak moon phases (crescent, quarter, full, quarter, crescent); butcher-block oak shelves on black iron pipe brackets (flanges, nipples, elbows): two stacked 0.46 m shelves at the west end over the laptop stand (full-size keyboard; graphite 65% keyboard) and two small 0.32 m shelves on the door side (pastel 65% keyboard; small cat figure + pothos) with an iron-pipe Edison sconce under them (real bulb with a glowing filament); a black wire grid on the west wall with headphones on an S-hook, a small wire shelf (candle jar, plant) and two clipped photos; a white switch plate and a flat mountain-lake print where the door folds. Composition mirrored vs the photo (stacked shelves above the laptop at the west end). Not built (not wall): the butcher-block desk, studio monitors, microphone arm, desk riser and gadgets, fiddle-leaf fig, chest of drawers, desk lamp (its warm glow is the wall sconce).',
+    search: ['moon phase wall art wood slats', 'pipe shelves gaming setup keyboards', 'charcoal wall desk setup butcher block', 'wire grid wall headphones desk', 'industrial pipe shelf brackets oak', 'edison bulb pipe wall sconce'] },
+];
 const BED_CUT = [[1.70, -0.05, -8.40], [4.065, 0.86, -5.90]];
 // owner 2026-11-11: "use the same bed dimensions as before, only replace with the 3d model" → the model is scaled non-uniformly to
 // EXACTLY the v1 bed (bed-only parts measured in the viewer: frame + headboard + bedding x 1.787–3.374, z −8.302…−6.250, i.e.
@@ -31,6 +78,7 @@ export default {
   summary: 'The south (desk) wall finished end to end in the owner reference\'s look: deep charcoal-green wall, a tall walnut slat panel at the west end with a long walnut shelf (plant, books, brass orb) and a hanging planter, two framed sci-fi blueprints above the monitor, a short slat panel under a small shelf (retro radio, succulent) with a column of three small prints between the desk and the door, a black industrial pipe lamp with an Edison bulb, slats continuing over the door. The desk is the owners\' black sit/stand desk model at exactly their 1600 × 700 size and place; chair and desk gear untouched; the owners\' 32-inch LG monitor on its stand. Bed: the owners\' white storage bed model. Where the open bedroom door rests (east 0.96 m, up to 2.32 m) everything is flat (3 mm slat-look veneer), real slats only above the door, so the door opens and closes fully.',
   search: ['dark green study wall wood slats', 'gaming desk setup wall shelves slats', 'blueprint posters office wall', 'industrial pipe lamp edison bulb', 'walnut slat wall desk'],
   slots: [
+    { id: 'deskwall', label: 'Desk wall', default: 'dark-slats', anchor: [2.58, 2.55, -4.62], variants: DESK_WALLS },
     { id: 'wardrobe', label: 'Wardrobe', default: 'current', anchor: [3.98, 2.45, (WARD.z0 + WARD.z1) / 2], variants: WARDROBE },
   ],
   facts: [
@@ -44,11 +92,49 @@ export default {
     ['Removed', 'the v1 high cupboard over the desk and its plant (the wall is now open shelving + slats)'],
     ['Door', 'the bedroom door is hinged in the south-east corner and folds onto this wall: x 3.82 → 4.78 m stays flat below 2.32 m (slat-look veneer), real slats above'],
     ['Lighting', 'cove wash, LED under the shelves (washing the slats), Edison pipe lamp'],
+    ['AC', ROOM_ACS['Bedroom 2'].fact],
   ],
   apply(ctx) {
+    // owner 2026-11-12: split AC (owners' model) — same spot in every design of this room, see layouts/aircon.js
+    addRoomAC(ctx);
     ['bedroom-2#0', 'plant#16'].forEach(id => { const g = ctx.one(id); if (g) ctx.hide(g); });
-    const w = ctx.lib.studyWallDark({ length: 4.78 - 1.68, leafTo: 4.78 - 3.80, leafTop: 2.32, ceiling: 2.98, desk: [4.78 - 3.38, 4.78 - 1.78] });
-    ctx.add('study-wall', w, 4.78, -4.503, Math.PI, { name: 'Dark study wall (walnut slats, shelves, blueprints)' }); ctx.mood(w.moods);
+    const DW = ctx.slot('deskwall');
+    if (DW === 'charcoal-moon-pipe') {
+      // owner reference 2026-11-12 (moonwall.js): wall only, the computer setup below is untouched; the wire grid is on the west wall
+      const mw = buildMoonDeskWall(ctx, { length: 4.78 - 1.68, ceiling: 2.98, leafTo: 4.78 - 3.80 });
+      ctx.add('study-wall', mw.wall, 4.78, -4.503, Math.PI, { name: 'Charcoal desk wall, moon-phase slat panel, pipe shelves, Edison sconce' }); ctx.mood(mw.wall.moods);
+      ctx.add('desk-wall-decor', mw.decor, 4.78, -4.503, Math.PI, { name: 'Shelf decor: keyboards, cat figure, pothos, Edison bulb, flat lake print' });
+    } else if (DW === 'retro-pegboard') {
+      // owner reference 2026-11-12 (retrowall.js): wall only, the computer setup below is untouched; the pegboard is on the west wall
+      const rw = buildRetroDeskWall(ctx, { length: 4.78 - 1.68, ceiling: 2.98, leafTo: 4.78 - 3.80 });
+      ctx.add('study-wall', rw.wall, 4.78, -4.503, Math.PI, { name: 'Warm grey desk wall, cove LED, retro posters' }); ctx.mood(rw.wall.moods);
+      ctx.add('desk-wall-decor', rw.decor, 4.78, -4.503, Math.PI, { name: 'Retro posters (rocket lift-off, sunset circles) + flat door-side prints' });
+    } else if (['dark-concrete', 'warm-beige', 'tech-hex', 'light-marble', 'industrial-concrete'].includes(DW)) {
+      // owner sheet 2026-11-12 (deskwall.js buildGamingDeskWall): wall only, the computer setup below is untouched
+      const gw = buildGamingDeskWall(ctx, { style: DW, length: 4.78 - 1.68, ceiling: 2.98, leafTo: 4.78 - 3.80, leafTop: 2.32 });
+      ctx.add('study-wall', gw.wall, 4.78, -4.503, Math.PI, { name: DESK_WALLS.find(v => v.id === DW).name }); ctx.mood(gw.wall.moods);
+      ctx.add('desk-wall-decor', gw.decor, 4.78, -4.503, Math.PI, { name: 'Shelf decor: FOCUS print, figurines, landscape photo, plants, trailing pothos' });
+    } else if (DW === 'slat-frame-shelf' || DW === 'slat-frame-triptych') {
+      // owner references 2026-11-12 (deskwall.js buildSlatFeatureWall): wall only, the computer setup below is untouched
+      const sf = buildSlatFeatureWall(ctx, { art: ctx.slot('deskwall') === 'slat-frame-shelf' ? 'shelf' : 'triptych', length: 4.78 - 1.68, ceiling: 2.98 });
+      ctx.add('study-wall', sf.wall, 4.78, -4.503, Math.PI, { name: 'Walnut slat feature wall, LED cove + side glow' }); ctx.mood(sf.wall.moods);
+      ctx.add('desk-wall-decor', sf.decor, 4.78, -4.503, Math.PI, { name: ctx.slot('deskwall') === 'slat-frame-shelf' ? 'Shelf decor: calligraphy print, figurine, plants, pothos' : 'Sports-car triptych (3 framed panels)' });
+    } else if (ctx.slot('deskwall') === 'charcoal-shelves') {
+      // owner reference 2026-11-12 (deskwall.js): wall only, same frame as studyWallDark; the computer setup below is untouched
+      const cw = buildCharcoalShelfWall(ctx, { length: 4.78 - 1.68, ceiling: 2.98, leafTo: 4.78 - 3.80, leafTop: 2.32 });
+      ctx.add('study-wall', cw.wall, 4.78, -4.503, Math.PI, { name: 'Charcoal desk wall + LED glow behind the desk' }); ctx.mood(cw.wall.moods);
+      ctx.add('desk-shelves', cw.shelves, 4.78, -4.503, Math.PI, { name: 'Floating walnut shelves (3) with LED' });
+      ctx.add('door-ledge', cw.ledge, 4.78, -4.503, Math.PI, { name: 'High walnut ledge over the door (books, plant)' });
+      ctx.add('desk-wall-decor', cw.decor, 4.78, -4.503, Math.PI, { name: 'City-map prints, speakers, headphones, plants, caged planter, hanging pothos' });
+    } else {
+      const w = ctx.lib.studyWallDark({ length: 4.78 - 1.68, leafTo: 4.78 - 3.80, leafTop: 2.32, ceiling: 2.98, desk: [4.78 - 3.38, 4.78 - 1.78] });
+      ctx.add('study-wall', w, 4.78, -4.503, Math.PI, { name: 'Dark study wall (walnut slats, shelves, blueprints)' }); ctx.mood(w.moods);
+    }
+
+    // owner 2026-11-12 ("make sure the west wall till the bathroom entrance is designed properly"): the west wall from the desk corner
+    // to the toilet-door jamb continues the chosen desk wall (westwall.js; corner origin (1.68, −4.503), ry +π/2)
+    { const ww = DW === 'retro-pegboard' ? buildRetroWestWall(ctx) : DW === 'charcoal-moon-pipe' ? buildMoonWestWall(ctx) : buildDeskWestWall(ctx, { style: DW });
+      ctx.add('west-wall', ww, WEST_ORIGIN[0], WEST_ORIGIN[1], WEST_ORIGIN[2], { name: 'West wall to the toilet door (continues the desk wall)' }); ctx.mood(ww.moods); }
 
     // ---- desk: owner model at exactly the v1 desk's size and place (v1 owned-desk#0: x 1.78–3.38, z −5.24…−4.54, top 0.74)
     const dm = ctx.lib.model('computer_desk_draakon');

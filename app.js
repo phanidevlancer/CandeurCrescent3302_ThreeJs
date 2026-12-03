@@ -13,12 +13,19 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { ROOM_LAYOUTS, DEFAULTS } from './layouts/registry.js';
 import { makeLib } from './layouts/lib/build.js';
 import { CURTAIN_WALLS, buildCurtainWall, wallPose } from './layouts/curtains.js';
-import { SITE_FIXTURES, BUNDLES } from './layouts/site.js';
+import { SITE_FIXTURES, BUNDLES, V1_FITTINGS } from './layouts/site.js';
+import { ceilingAt as hallsCeilingAt } from './layouts/living-ceiling.js';
+import { ORIGINAL_ACS, addRoomAC } from './layouts/aircon.js';
+import { V1_DECOR } from './layouts/decor-v1.js';
 import { PBR_MAP, KIND } from './materials_map.js';
 
 const $ = id => document.getElementById(id);
 const CEIL_H = 3.05, EYE = 1.6, RADIUS = 0.17, STORE = 'candeur3302_layout_v2';
 const params = new URLSearchParams(location.search);
+// mobile (owner 2026-12-03): phones / tablets get walk-only touch controls (joystick + drag to look + one action button).
+// URL touch=1 forces it on a desktop, touch=0 turns it off. Desktop behaviour is unchanged when TOUCH is false.
+const TOUCH = params.get('touch') === '1' || (params.get('touch') !== '0' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+const tmv = { on: false, f: 0, s: 0 };
 
 /* ---------- renderer / scene ---------- */
 const canvas = $('c');
@@ -163,7 +170,7 @@ const origMat = new WeakMap();
 let mode = 'plan', curRoom = null;
 let showCeil = false, showExt = false, showDim = true, collide = true, cutaway = true;
 let cine = 0;   // projector 'cinema' dimming 0…1 (see applyCine)
-let lightMode = params.get('light') === 'evening' ? 'evening' : 'day', hq = params.get('hq') !== '0';
+let lightMode = params.get('light') === 'evening' ? 'evening' : 'day', hq = params.get('hq') ? params.get('hq') !== '0' : !TOUCH;
 let selected = null, selBox = null;
 const undoStack = [];
 const walk = { x: 1.2, z: -3.4, yaw: -Math.PI / 2, pitch: 0, locked: false };
@@ -208,6 +215,7 @@ async function init() {
   scene.updateMatrixWorld(true); commonSenseMovers();
   buildRoomUI(); buildOutlines();
   await Promise.all([upgradePlants(), loadProductModels()]);
+  if (!NODECOR) { try { upgradeV1Decor(); } catch (e) { console.warn('upgradeV1Decor', e); } }
   await loadLayouts();
   // site conditions first: they move v1 baselines (g.init), and the owner's saved edits are absolute poses applied after
   buildSiteFixtures(); loadStored();
@@ -219,7 +227,7 @@ async function init() {
   renderLayoutUI();
   $('load').style.display = 'none';
   setLightMode(lightMode); setHQ(hq);
-  const m = params.get('mode') || 'walk';
+  const m = TOUCH ? 'walk' : (params.get('mode') || 'walk');
   if (m === 'room') enterRoom(params.get('room') || 'Kitchen');
   else if (m === 'plan') enterPlan();
   else {
@@ -238,6 +246,7 @@ async function init() {
       const ax = sz.x < sz.z ? 'x' : 'z', out = []; for (const sg of [1, -1]) { const d = new THREE.Vector3(); d[ax] = sg; lookRay.set(c.clone().addScaledVector(d, -0.002), d); lookRay.far = 0.4;
         out.push(lookRay.intersectObjects(items.filter(m => !m.userData.mov), false).slice(0, 3).map(h => [sg, +h.distance.toFixed(3), h.object.userData.cat, h.object.name.slice(0, 30), h.object.material.name])); }
       mv.t = t0; poseMover(mv); return { sz: sz.toArray(), out }; },
+    printableSTL, printInfo: () => window.__printInfo,
     cam: () => camera, scene: () => scene, renderer: () => renderer, mirrors: () => mirrorProbes.map(p => ({ name: p.m.material.name, renders: p.renders || 0, cpuMs: p.ms, dirty: p.dirty, room: p.room })), carry: { start: ndc => startCarry(ndc), end: () => endCarry("api"), state: () => carry }, groups, movers, toggleMover, sitOn, interact, hits, setRoomLayout, setMood, store: () => store, select, delSel, dupSel, undo, exportLayout, importLayout, enterRoom, recolor, clearances: () => clr.last,
     perf: () => ({ pr: renderer.getPixelRatio(), stillPR: RQ.stillPR, movePR: RQ.movePR, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
       programs: renderer.info.programs.length, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, ao: gtao.enabled,
@@ -298,11 +307,18 @@ function libMat(name, fb) {
   return fallbackMats[name];
 }
 const productModels = {};
-const layoutLib = makeLib(libMat, key => productModels[key]);
+// URL decor=0: the decor library is off (every prop falls back to its drawn version, v1 decor stays) — before/after checks
+const NODECOR = new URLSearchParams(location.search).get('decor') === '0';
+const layoutLib = makeLib(libMat, key => (NODECOR && /^(decor|shoe)_/.test(key)) ? null : productModels[key]);
+// ceiling underside over the Formal hall + Living (one false ceiling, 2026-11-12): fans / chandelier hang from it (layouts/site.js ceilAt)
+layoutLib.ceilingAt = hallsCeilingAt;
 async function loadProductModels() {
   let man = {}; try { man = await (await fetch('assets/abo/manifest.json')).json(); } catch (e) { return; }
   const loader = new GLTFLoader();
+  // agent hook (2026-11-12): URL nomodel=<regex> skips matching manifest keys → builders show their built fallback (before/after renders)
+  const noModel = params.get('nomodel') ? new RegExp(params.get('nomodel')) : null;
   await Promise.all(Object.entries(man).map(async ([k, v]) => {
+    if (noModel && noModel.test(k)) return;
     try {
       const gl = await loader.loadAsync(v.file || `assets/abo/${k}.glb`);
       gl.scene.traverse(o => { if (o.isMesh) { [].concat(o.material).forEach(mm => { mm.envMapIntensity = 1; }); } });
@@ -457,6 +473,68 @@ async function upgradePlants() {
   // plant parts with no planter under them (their pot was another object) were left hanging in the air: drop them
   for (const g of [...groups.values()].filter(g => PART.test(g.id.split('/')[1] || '')))
     if (new THREE.Box3().setFromObject(g.pivot).min.y > 0.15) removeGroup(g);
+}
+
+/* ---------- v1 exported decor → real decor models (layouts/decor-v1.js, 2026-11-12) ---------- */
+// The group (id, pivot, init pose) is kept; only its meshes are swapped, so options that hide / suppress / move it by id still work.
+function upgradeV1Decor() {
+  const done = new Set(), log = [];
+  const boxOf = ms => { const b = new THREE.Box3(); ms.forEach(m => b.expandByObject(m)); return b; };
+  for (const g of [...groups.values()]) {
+    if (g.added || done.has(g)) continue;
+    const short = g.id.split('/')[1] || '', r = V1_DECOR.find(x => x.re.test(short)); if (!r) continue;
+    const take = new Map([[g, g.meshes.filter(m => !r.mat || r.mat.test(m.material.name))]]);
+    let bb = boxOf(take.get(g)); if (bb.isEmpty()) continue;
+    const own = bb.clone();                                       // the model is fitted to the item itself, not its absorbed partners
+    if (r.absorb) for (const p of groups.values()) {
+      if (p === g || p.room !== g.room || p.added || !r.absorb.test(p.id.split('/')[1] || '')) continue;
+      const pb = boxOf(p.meshes); if (pb.isEmpty() || !pb.intersectsBox(bb.clone().expandByScalar(0.03))) continue;
+      take.set(p, p.meshes.slice()); bb = bb.union(pb); if (/neck|pantry-jar/.test(p.id)) own.union(pb);
+    }
+    let made = null;
+    if (r.maxH && bb.max.y - bb.min.y > r.maxH) continue;          // big floor plant: stays
+    if (r.trail) {                                                // one hanging strand per pot (pots stay)
+      const potMs = g.meshes.filter(m => r.pot.test(m.material.name)), ys = [];
+      potMs.forEach(m => { const pa = m.geometry.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < pa.count; i += 3) { v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); ys.push(v.clone()); } });
+      ys.sort((a, b) => a.y - b.y); const pots = []; let cur = null;
+      for (const v of ys) { if (!cur || v.y - cur.max.y > 0.08) { cur = new THREE.Box3(v.clone(), v.clone()); pots.push(cur); } else cur.expandByPoint(v); }
+      const R = rooms[g.room], parts = [];
+      pots.forEach((pb, i) => { const c = pb.getCenter(new THREE.Vector3()), top = pb.max.y + 0.05, low = i ? pots[i - 1].max.y + 0.06 : bb.min.y, len = Math.max(0.25, top - low);
+        // away from the nearest wall: a few cm in front of the pot centre
+        const d = R ? [[c.z - R.z0, 0, 1], [R.z1 - c.z, 0, -1], [c.x - R.x0, 1, 0], [R.x1 - c.x, -1, 0]].sort((a, b) => a[0] - b[0])[0] : [0, 0, 1];
+        const ry = Math.atan2(d[1], d[2]);
+        const m = layoutLib.decor(i % 2 ? 'pothos_trail_b' : r.key, { h: len, fit: [d[1] ? 0.13 : 0.22, len, d[1] ? 0.22 : 0.13], squash: true, ry });
+        if (m) { m.position.set(c.x + d[1] * 0.06, top - len, c.z + d[2] * 0.06); parts.push(m); } });
+      if (parts.length) { made = new THREE.Group(); parts.forEach(p => made.add(p)); made.name = parts[0].name; scene.add(made); made.updateMatrixWorld(true); }
+    } else if (r.key) {
+      const sz = own.getSize(new THREE.Vector3()), c = own.getCenter(new THREE.Vector3());
+      let ry = 0;
+      if (r.face && rooms[g.room]) {   // front (+z of the model) away from the nearest wall of the room
+        const R = rooms[g.room], d = [[c.z - R.z0, 0], [R.z1 - c.z, Math.PI], [c.x - R.x0, Math.PI / 2], [R.x1 - c.x, -Math.PI / 2]].sort((a, b) => a[0] - b[0]);
+        ry = d[0][1];
+      }
+      if (r.align) ry = sz.z > sz.x ? Math.PI / 2 : 0;           // flat props: long side along the old one (same footprint)
+      const key = r.alt && (log.length % 2) ? r.alt : r.key;
+      made = r.jar ? layoutLib.jarFilled(key, { fit: [sz.x, sz.y, sz.z] }) : layoutLib.decor(key, { fit: [sz.x, sz.y, sz.z], squash: !!r.squash, ry, tint: r.tint });
+      if (made) {
+        const h = new THREE.Box3().setFromObject(made).getSize(new THREE.Vector3()).y;
+        made.position.set(c.x, r.hang ? own.max.y - h : own.min.y, c.z); scene.add(made); made.updateMatrixWorld(true);
+      }
+    }
+    if (r.key && !made) continue;       // model not loaded → keep the v1 meshes
+    for (const [p, ms] of take) {
+      const set = new Set(ms); ms.forEach(m => m.removeFromParent()); items = items.filter(m => !set.has(m)); p.meshes = p.meshes.filter(m => !set.has(m));
+      if (p !== g) { done.add(p); footprintOf(p); }
+    }
+    if (made) {
+      const meshes = []; made.traverse(o => { if (o.isMesh) { o.userData = { cat: 'furn', rooms: [g.room], gid: g.id, loose: true }; meshes.push(o); } });
+      const merged = bakeAndMerge(meshes, g.pivot, () => ''); made.removeFromParent();
+      merged.forEach(m => { origMat.set(m, m.material); items.push(m); setShadowFlags(m); g.meshes.push(m); });
+      g.dom = merged[0] && merged[0].material; g.loose = true; g.name = made.name + ' (was: ' + g.name + ')';
+    }
+    done.add(g); footprintOf(g); log.push(g.id + ' → ' + (r.key || 'removed'));
+  }
+  window.__v1decor = log;
 }
 
 /* ---------- daylight from window openings ---------- */
@@ -691,6 +769,9 @@ function audit({ rooms: only, only: onlyId } = {}) {
   for (const g of groups.values()) {
     if (!isShown(g.pivot) || !g.meshes.some(m => m.visible && !m.userData.mov && !m.userData.suppressed)) continue;
     if (/curtain|rug|runner|mat\b|plant|leaf|pendant|chandelier|downlight|lamp-shade|light/i.test(g.id + ' ' + g.name)) continue;
+    // false ceilings (all meshes cat 'ceiling'): their box is the whole room at ceiling height, so every lift / tall leaf under a tray
+    // opening 'hit' it (2026-11-13 master tray ceiling vs the projector hatch in its field) — ceiling clearance is checked per point instead
+    if (g.meshes.length && g.meshes.every(m => m.userData.cat === 'ceiling')) continue;
     // ignore floor-level parts (a rug grouped with a bed made the whole bed box reach the wardrobe)
     const b = new THREE.Box3(), mb = new THREE.Box3(); for (const m of g.meshes) if (!m.userData.mov && m.visible) { mb.setFromObject(m); if (mb.max.y >= 0.12) b.union(mb); }
     if (b.isEmpty() || b.max.y < 0.12) continue; gBoxes.push({ g, b });
@@ -778,7 +859,8 @@ function auditFloating() {
     }
     if (!supported) out.floating.push({ id: g.id, name: g.name, room: g.room, y: +b.min.y.toFixed(2), size: sz.toArray().map(v => +v.toFixed(2)) });
   }
-  const added = vis.filter(g => g.added && !/\/fixed\//.test(g.id));
+  // a ceiling built by an option (e.g. the halls' false ceiling, 2026-11-12) spans the whole room: never 'hides' v1 furniture
+  const added = vis.filter(g => g.added && !/\/fixed\//.test(g.id) && !(g.meshes.length && g.meshes.every(m => m.userData.cat === 'ceiling')));
   for (const g of vis) {
     if (g.added || g.clone) continue;
     const b = boxOf(g); if (b.isEmpty()) continue;
@@ -1031,7 +1113,8 @@ function standUp() {
 }
 let hintT = 0;
 function updateHint() {
-  const el = $('hint'); if (mode !== 'walk' || !walk.locked || picking) { el.style.display = 'none'; return; }
+  const el = $('hint'); if (TOUCH) { updateTouchAction(); el.style.display = 'none'; return; }
+  if (mode !== 'walk' || !walk.locked || picking) { el.style.display = 'none'; return; }
   const now = performance.now(); if (now - hintT < 120) return; hintT = now;
   if (walk.seated) { el.textContent = 'E · stand up'; el.style.display = 'block'; return; }
   const p = pickAt(0, 0, 2.8);
@@ -1187,8 +1270,9 @@ function loadStored() { let d = null; try { d = JSON.parse(localStorage.getItem(
 
 /* ---------- per-room layout options (layouts/registry.js) ---------- */
 const layoutMods = {}, layoutExtras = {}, roomMood = {};
+const fixtureMoods = {};   // room → [moods] of permanent light fittings (replaced v1 fittings, layouts/site.js V1_FITTINGS)
 let layoutRoom = 'Master bedroom';
-const ORIGINAL = { id: 'original', name: 'Original (version 1)', summary: 'The room exactly as designed in the version-1 Blender file.', facts: [], apply() { return {}; } };
+const ORIGINAL = { id: 'original', name: 'Original (version 1)', summary: 'The room exactly as designed in the version-1 Blender file.', facts: [], apply(ctx) { if (ORIGINAL_ACS[ctx.room]) addRoomAC(ctx, ORIGINAL_ACS[ctx.room]); return {}; } };   // owner 2026-11-12: every design incl. the original shows the owners' AC model (layouts/aircon.js)
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 async function loadLayouts() {
   for (const r of roomNames) layoutMods[r] = [ORIGINAL];
@@ -1219,7 +1303,7 @@ function setRoomLayout(room, id, { quiet = false } = {}) {
   const ex = layoutExtras[room];
   if (ex) {
     ex.groups.forEach(removeGroup);
-    for (const m of ex.suppressed) delete m.userData.suppressed;
+    for (const m of ex.suppressed) if (!m.userData.fixtureRetired) delete m.userData.suppressed;   // v1 fittings replaced for good stay retired
     for (const c of ex.cuts || []) c.mesh.geometry.setIndex(c.index);   // undo cutStatic
     for (const d of ex.dressed) { const set = new Set(d.meshes); d.meshes.forEach(m => m.removeFromParent()); d.g.meshes = d.g.meshes.filter(m => !set.has(m)); items = items.filter(m => !set.has(m)); }
   }
@@ -1227,6 +1311,8 @@ function setRoomLayout(room, id, { quiet = false } = {}) {
   for (const g of [...groups.values()]) if (g.room === room && g.clone) removeClone(g);
   // permanent fixtures (curtains) keep their own pose: resetting them to ry 0 turned the master curtain round, outside the wall (2026-11-10)
   for (const g of groups.values()) if (g.room === room && !g.fixture) { g.base = null; applyState(g, { x: g.init.x, z: g.init.z, ry: g.init.ry || 0, hide: false, col: null }); }
+  // options may lift a v1 group (pivot.userData.y0 = its exported height, e.g. the dining centrepiece onto a taller table top)
+  for (const g of groups.values()) if (g.room === room && g.pivot.userData.y0 !== undefined) { g.pivot.position.y = g.pivot.userData.y0; g.pivot.updateMatrixWorld(true); }
   const mod = (layoutMods[room] || [ORIGINAL]).find(m => m.id === id) || ORIGINAL;
   store.sel[room] = mod.id;
   try { layoutExtras[room].result = mod.apply(makeCtx(room, mod.id)) || {}; }
@@ -1325,11 +1411,19 @@ function makeCtx(room, opt) {
     mood: m => { if (m) ex.moods.push(m); },
   };
 }
+// yaw (three rotation.y) that turns a prop's +z front away from the nearest wall of `room`
+function faceAwayFromWall(room) {
+  const R = rooms[room]; if (!R) return null;
+  return c => [[c.z - R.z0, 0], [R.z1 - c.z, Math.PI], [c.x - R.x0, Math.PI / 2], [R.x1 - c.x, -Math.PI / 2]].sort((a, b) => a[0] - b[0])[0][1];
+}
 function addBuilt(room, opt, name, built, x, z, ry = 0, o = {}) {
   // opt === null → permanent fixture (curtains): not owned by a layout option, survives option switches
   const id = slugify(room) + '/' + (opt || 'fixed') + '/' + name, ex = opt ? layoutExtras[room] : { groups: [] };
   const pivot = new THREE.Group(); pivot.position.set(x, 0, z); pivot.rotation.y = ry; scene.add(pivot);
   const obj = built.obj; pivot.add(obj); pivot.updateMatrixWorld(true);
+  // decor library (2026-11-12): code-drawn books / vases / candles / bowls / soundbars → real models, front away from the nearest wall
+  // (never lets a decor problem break the option: on an error the drawn props simply stay)
+  if (!(o && o.noAutoDecor)) { try { obj.name = obj.name || id; const nd = layoutLib.autoDecor(obj, faceAwayFromWall(room)); if (nd) (window.__autoDecor = window.__autoDecor || []).push([id, nd]); } catch (e) { console.warn('autoDecor', id, e); } }
   const lights = []; obj.traverse(c => { if (c.isLight) lights.push(c); });
   const plain = [], movs = new Map();
   obj.traverse(c => {
@@ -1352,10 +1446,17 @@ function addBuilt(room, opt, name, built, x, z, ry = 0, o = {}) {
   bakeAndMerge(plain, pivot, m => m.userData.loose ? 'loose' : '').forEach(keep);
   for (const [mid, v] of movs) {
     const sp = v.sp, piv = new THREE.Group(); pivot.add(piv);
-    const h = sp.hinge || [0, 0, 0]; piv.position.set(h[0], h[1], h[2]); piv.updateMatrixWorld(true);
+    // spec hinge / a1 / slide are in the BUILDER's frame (obj). For a mirrored builder (e.g. the foyer wall, obj.scale.x = −1)
+    // that frame differs from the group pivot's: owner 2026-11-12 "the doors are flying away when opened" — the hinge landed on
+    // the mirror-image side and the leaf orbited it. Map the hinge into the pivot frame, flip the swing, mirror the slide.
+    const rel = new THREE.Matrix4().copy(pivot.matrixWorld).invert().multiply(obj.matrixWorld), mirrored = rel.determinant() < 0;
+    const hv = new THREE.Vector3(...(sp.hinge || [0, 0, 0])); if (mirrored) hv.applyMatrix4(rel);
+    piv.position.copy(hv); piv.updateMatrixWorld(true);
     const fullId = id + ':' + mid;
     bakeAndMerge(v.meshes, piv, () => '').forEach(m => { m.userData.mov = fullId; keep(m); });
-    const info = { type: sp.type, a0: 0, a1: sp.a1 || 0, slide: sp.slide || [0, 0, 0], min: sp.min, start: sp.start || 0, block: 0, fitted: !!sp.fitted, noFront: !!sp.noFront };
+    let slide = sp.slide || [0, 0, 0];
+    if (mirrored) { const sv = new THREE.Vector3(...slide).transformDirection(rel).multiplyScalar(Math.hypot(...slide)); slide = [sv.x, sv.y, sv.z]; }
+    const info = { type: sp.type, a0: 0, a1: (mirrored ? -1 : 1) * (sp.a1 || 0), slide, min: sp.min, start: sp.start || 0, block: 0, fitted: !!sp.fitted, noFront: !!sp.noFront };
     const mv = { id: fullId, info, pivot: piv, base: piv.position.clone(), t: info.start, target: info.start, group: g, label: sp.label || 'cupboard', free: null };
     movers.set(fullId, mv); poseMover(mv); frontPivot(mv);
   }
@@ -1395,18 +1496,66 @@ function buildCurtains() {
 }
 
 /* ---------- site conditions (layouts/site.js): fixed in every design, e.g. the master-balcony drain-pipe enclosure ---------- */
+function cutStaticForever(min, max, cats = ['ceilfix']) {
+  const B = new THREE.Box3(new THREE.Vector3(...min), new THREE.Vector3(...max)), v = new THREE.Vector3(), c = new THREE.Vector3();
+  for (const m of items) {
+    if (m.userData.mov || !cats.includes(m.userData.cat)) continue;
+    m.updateMatrixWorld(true); if (!new THREE.Box3().setFromObject(m).intersectsBox(B)) continue;
+    const geo = m.geometry, pos = geo.attributes.position, old = geo.index, idx = old ? old.array : Array.from({ length: pos.count }, (_, i) => i), keep = [];
+    for (let i = 0; i < idx.length; i += 3) { c.set(0, 0, 0); for (let k = 0; k < 3; k++) c.add(v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(m.matrixWorld)); c.multiplyScalar(1 / 3); if (!B.containsPoint(c)) keep.push(idx[i], idx[i + 1], idx[i + 2]); }
+    if (keep.length === idx.length) continue;
+    geo.setIndex(keep); geo.computeBoundingBox(); geo.computeBoundingSphere();
+  }
+}
+/* v1 light fittings → real models (owner 2026-11-12, layouts/site.js V1_FITTINGS): the v1 group's own meshes are retired for
+   good and the model becomes part of the SAME group (child of its pivot), so it hides / moves with it in every option */
+function replaceV1Fittings() {
+  for (const f of V1_FITTINGS || []) {
+    const slug = slugify(f.room) + '/';
+    for (const g of [...groups.values()].filter(g => g.room === f.room && !g.added && f.re.test(g.id.slice(slug.length)))) {
+      g.pivot.updateMatrixWorld(true);
+      const box = new THREE.Box3(); g.meshes.forEach(m => { if (!m.userData.suppressed) box.expandByObject(m); });
+      if (box.isEmpty()) continue;
+      // kind null = retire only (its part is covered by another entry's model) — only when that model loaded
+      const fx = f.kind ? layoutLib.lightFixture(f.kind, typeof f.opts === 'function' ? f.opts(box, layoutLib) : (f.opts || {})) : null;
+      if (!fx && !(f.needs && layoutLib.lightFixture(f.needs))) continue;
+      for (const m of g.meshes) if (!(f.keep && f.keep.test(m.material.name))) { m.userData.suppressed = true; m.userData.fixtureRetired = true; m.visible = false; }
+      if (!fx) { g.fp = null; continue; }
+      const p = f.place(box, layoutLib), obj = fx.obj; obj.position.set(p.x, p.y || 0, p.z); obj.rotation.y = p.ry || 0;
+      scene.add(obj); obj.updateMatrixWorld(true); g.pivot.attach(obj); g.pivot.updateMatrixWorld(true);
+      const lights = []; obj.traverse(c => { if (c.isLight) lights.push(c); });
+      lights.forEach(l => { g.pivot.attach(l); if (l.isRectAreaLight && !RL_ALL) l.layers.set(RL_LAYER); });
+      const ms = []; obj.traverse(c => { if (c.isMesh) { c.userData = { cat: 'furn', rooms: [f.room], gid: g.id, fixture: true }; ms.push(c); } });
+      bakeAndMerge(ms, g.pivot, () => 'fixture').forEach(m => { origMat.set(m, m.material); items.push(m); g.meshes.push(m); setShadowFlags(m); });
+      obj.removeFromParent();
+      g.name = (f.label || fx.name) + ' (was: ' + g.name + ')';
+      (fixtureMoods[f.room] = fixtureMoods[f.room] || []).push(fx.moods);
+    }
+  }
+  rl.t = 0;
+}
 function buildSiteFixtures() {
+  replaceV1Fittings();
   const ceilMeshes = items.filter(m => m.userData.cat === 'ceiling'), up = new THREE.Raycaster();
   for (const f of SITE_FIXTURES) {
+    if (f.needs && !layoutLib.lightFixture(f.needs)) continue;   // model missing (or URL nomodel=…): keep the v1 piece as it was
+    if (f.needsModel && !productModels[f.needsModel]) continue;   // bathroom fittings: same rule, by manifest key
     const slug = slugify(f.room) + '/', v1 = [...groups.values()].filter(g => g.room === f.room && !g.added);
     for (const g of v1.filter(g => f.retire && f.retire.test(g.id.slice(slug.length)))) { g.retired = true; g.fp = null; g.meshes.forEach(m => { m.userData.suppressed = true; m.visible = false; }); }
+    // single v1 meshes retired by mesh name (e.g. a brass vanity spout inside a vanity group; 2026-11-12 bathroom fittings)
+    if (f.hideMesh) for (const g of v1) g.meshes.forEach(m => { if (f.hideMesh.test(m.name)) { m.userData.suppressed = true; m.visible = false; } });
+    // static v1 pieces (merged per material, e.g. a v1 AC in 'ceilfix') removed for good: triangles whose centre lies in the box
+    if (f.cut) cutStaticForever(f.cut.min, f.cut.max, f.cut.cats);
     if (f.shift) for (const g of v1.filter(g => f.shift.re.test(g.id.slice(slug.length)))) { g.pivot.position.z += f.shift.dz; g.init.z += f.shift.dz; g.pivot.updateMatrixWorld(true); footprintOf(g); }
     // ceiling underside above the fixture (balcony slab / false ceiling)
     let ceil = Infinity;
     for (const t of [0.2, 0.5, 0.8]) { up.set(new THREE.Vector3(f.x0 + (f.x1 - f.x0) * t, 1.5, f.wallZ + f.depth / 2), new THREE.Vector3(0, 1, 0)); up.far = 2.5; const h = up.intersectObjects(ceilMeshes, false)[0]; if (h) ceil = Math.min(ceil, h.point.y); }
     if (!isFinite(ceil) || ceil < 2.3) ceil = CEIL_H;
-    const g = addBuilt(f.room, null, f.name, f.build(layoutLib, ceil, f), (f.x0 + f.x1) / 2, f.wallZ, 0, { name: f.label });
+    if (!f.build) continue;   // removal-only entry
+    const built = f.build(layoutLib, ceil, f); if (!built) continue;
+    const g = addBuilt(f.room, null, f.name, built, (f.x0 + f.x1) / 2, f.wallZ, 0, { name: f.label });
     g.fixture = true;   // keeps its collision footprint: the strip really is unusable
+    if (built.moods && (built.moods.lamps || built.moods.lampMats)) (fixtureMoods[f.room] = fixtureMoods[f.room] || []).push(built.moods);
   }
   for (const b of BUNDLES) { const slug = slugify(b.room) + '/'; for (const g of groups.values()) if (g.room === b.room && !g.added && b.re.test(g.id.slice(slug.length))) g.bundle = slug + b.name; }
   shadowsDirty();
@@ -1415,8 +1564,11 @@ function buildSiteFixtures() {
 /* ---------- mood lighting for option-built LED strips ---------- */
 const MOODS = { normal: { c: 0xffc890, s: 2.4, g: 4 }, gaming: { c: null, s: 3.4, g: 7 }, movie: { c: 0xff9a4a, s: 0.55, g: 0.9 }, off: { c: 0x000000, s: 0, g: 0 } };
 function setMood(room, mood) {
-  roomMood[room] = mood; const m = MOODS[mood] || MOODS.normal, ex = layoutExtras[room]; if (!ex) return;
-  for (const md of ex.moods) {
+  roomMood[room] = mood; const m = MOODS[mood] || MOODS.normal, ex = layoutExtras[room]; if (!ex && !fixtureMoods[room]) return;
+  for (const md of [...(ex ? ex.moods : []), ...(fixtureMoods[room] || [])]) {
+    // light fittings (layouts/lib/fixtures.js): the bulb / shade glow and the fitting's RectAreaLight follow the mood brightness
+    for (const l of md.lamps || []) l.intensity = l.userData.base * m.s / 2.4;
+    for (const mat of md.lampMats || []) mat.emissiveIntensity = mat.userData.base * m.s / 2.4;
     for (const mat of md.strips || []) { if (m.c !== null) mat.emissive.set(m.c); mat.emissiveIntensity = m.s; }
     for (const l of md.glow || []) { if (m.c !== null) l.color.set(m.c); l.intensity = m.g; }
     for (const h of md.halos || []) { if (m.c !== null) h.color.set(m.c); h.opacity = Math.min(1, m.s / 2.4); }   // LED washes
@@ -1934,7 +2086,7 @@ function place(el, x, y, z) {
   el.style.display = 'block'; el.style.left = (_v.x * 0.5 + 0.5) * innerWidth + 'px'; el.style.top = (-_v.y * 0.5 + 0.5) * innerHeight + 'px';
 }
 function updateLabels() {
-  const on = showDim && mode !== 'walk';
+  const on = showDim && mode !== 'walk' && !(ms.on && mode === 'room');
   for (const n of roomNames) { const el = planLabels[n]; if (!on || mode !== 'plan') { el.style.display = 'none'; continue; } const r = rooms[n]; place(el, (r.x0 + r.x1) / 2, 0.1, (r.z0 + r.z1) / 2); }
   if (!(on && mode === 'room')) roomLabels.forEach(l => l.style.display = 'none');
   else {
@@ -1997,6 +2149,167 @@ function measureClearances() {
   for (let i = clr.pts.length; i < clr.labels.length; i++) clr.labels[i].style.display = 'none';
   clr.last = out; invalidate();
 }
+
+/* ---------- MEASURE overlay (owner 2026-11-13: room size, woodwork + furniture W × D × H, gaps between everything; one switch) ----------
+   Key T or the "Measure" button. Works in walk (the room you stand in) and room view. Chips: Room · Woodwork · Furniture · Gaps · ft/m.
+   Boxes are the items' world bounding boxes (open doors/drawers ignored); gaps = nearest neighbour or wall in ±x / ±z where the two
+   items overlap side-on and in height. Recomputed every 0.4 s while on (follows drags, option switches, the furniture toggle). */
+const MS_KEY = 'candeur3302_measure_v1';
+const ms = { on: false, room: true, wood: true, furn: true, gaps: true, unit: 'ft', group: new THREE.Group(), labels: [], pts: [], sig: '', t: 0, R: null };
+try { Object.assign(ms, JSON.parse(localStorage.getItem(MS_KEY) || '{}'), { group: ms.group, labels: [], pts: [], sig: '', t: 0 }); } catch (e) { /* ignore */ }
+if (params.has('measure')) ms.on = params.get('measure') !== '0';
+ms.group.renderOrder = 12; scene.add(ms.group);
+const msMat = {
+  wood: new THREE.LineBasicMaterial({ color: 0xd08a3c, depthTest: false, transparent: true, opacity: 0.95 }),
+  furn: new THREE.LineBasicMaterial({ color: 0x45b3e0, depthTest: false, transparent: true, opacity: 0.95 }),
+  gap: new THREE.LineBasicMaterial({ color: 0x7ee08a, depthTest: false, transparent: true }),
+  tight: new THREE.LineBasicMaterial({ color: 0xff5a52, depthTest: false, transparent: true }),
+  room: new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.9 }),
+};
+const MS_SKIP = /\b(curtains?|plants?|vases?|books?|decor|candles?|bowls?|cups?|jars?|trays?|lights?|lamps?|led|glow|halo|wash|sconces?|pendants?|chandelier|fan|downlights?|strips?|neon|string|lanterns?|art|prints?|posters?|split|ac)\b/i;
+function msLen(m) { return ms.unit === 'm' ? (m >= 1 ? m.toFixed(2) + ' m' : Math.round(m * 1000) + ' mm') : ftIn(m); }
+function msSave() { const { on, room, wood, furn, gaps, unit } = ms; try { localStorage.setItem(MS_KEY, JSON.stringify({ on, room, wood, furn, gaps, unit })); } catch (e) { /* ignore */ } }
+function msRoom() { return mode === 'walk' ? roomAt(walk.x, walk.z) : mode === 'room' ? curRoom : null; }
+const msRay = new THREE.Raycaster();
+function msVert(x, z, up) {   // floor top (up = false) or ceiling underside (up = true) at x, z
+  const cats = up ? ['ceiling', 'ceilfix'] : ['floor'];
+  msRay.set(new THREE.Vector3(x, 1.4, z), new THREE.Vector3(0, up ? 1 : -1, 0)); msRay.far = 4;
+  const h = msRay.intersectObjects(items.filter(m => cats.includes(m.userData.cat) && !(up && /fan|light|lamp/i.test(m.name))), false)[0];
+  return h ? h.point.y : null;
+}
+function msBoxOf(g) {
+  const b = new THREE.Box3(), mb = new THREE.Box3();
+  for (const m of g.meshes) {
+    if (!m.visible || !isShown(m) || m.userData.cat === 'ceiling' || m.raycast !== THREE.Mesh.prototype.raycast) continue;
+    if (m.userData.mov) { const mv = movers.get(m.userData.mov); if (mv && mv.t > 0.02) continue; }   // open door / drawer: measure the closed unit
+    const mt = m.material; if (mt && !Array.isArray(mt) && mt.blending === THREE.AdditiveBlending) continue;
+    mb.setFromObject(m); if (!mb.isEmpty()) b.union(mb);
+  }
+  return b.isEmpty() ? null : b;
+}
+function msCollect(R) {
+  const r = rooms[R], out = [];
+  for (const g of groups.values()) {
+    if (g.room !== R || !g.pivot.visible || !isShown(g.pivot) || (g.loose && !showLoose)) continue;
+    if (MS_SKIP.test(g.id.split('/').pop().replace(/[-_#]/g, ' '))) continue;   // id only: names say things like '+ prints'
+    const b = msBoxOf(g); if (!b) continue;
+    // clip to the room (± 0.3 m) so a group that leaks into a corridor does not draw a huge box
+    b.min.x = Math.max(b.min.x, r.x0 - 0.3); b.max.x = Math.min(b.max.x, r.x1 + 0.3); b.min.z = Math.max(b.min.z, r.z0 - 0.3); b.max.z = Math.min(b.max.z, r.z1 + 0.3);
+    const s = b.getSize(new THREE.Vector3()); if (s.x <= 0 || s.z <= 0) continue;
+    if (Math.max(s.x, s.z) < 0.25 && s.y < 0.45) continue;   // small decor
+    if (b.min.y > 2.0) continue;
+    if (!g.loose && s.y < 0.03) continue;
+    if (!g.loose && Math.min(s.x, s.z) < 0.035) continue;   // flat wall finishes (mouldings, microcement, wallpaper): no depth to plan around   // flat built strips (under-bed glow, LED lines); rugs are loose and stay   // ceiling-mounted (projector lift, AC): not in the way on the floor
+    out.push({ g, b, s, wood: !g.loose });
+  }
+  return out;
+}
+function msBoxLines(b, mat) {
+  const { min: a, max: c } = b, P = [[a.x, a.y, a.z], [c.x, a.y, a.z], [c.x, a.y, c.z], [a.x, a.y, c.z], [a.x, c.y, a.z], [c.x, c.y, a.z], [c.x, c.y, c.z], [a.x, c.y, c.z]];
+  const E = [0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7], v = [];
+  for (const i of E) v.push(...P[i]);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const l = new THREE.LineSegments(geo, mat); l.renderOrder = 12; return l;
+}
+function msLine(a, b, mat) { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), mat); l.renderOrder = 12; return l; }
+function msLabel(text, p, cls) {
+  ms.pts.push(p);
+  while (ms.labels.length < ms.pts.length) ms.labels.push(mkLabel());
+  const L = ms.labels[ms.pts.length - 1]; L.className = 'lbl ms ' + (cls || ''); L.textContent = text;
+}
+function msGaps(list, r, floorY) {
+  const out = [], seen = new Set(), ov = (a0, a1, b0, b1) => Math.min(a1, b1) - Math.max(a0, b0);
+  const solid = list.filter(o => o.s.y >= 0.08);   // rugs have a size but no gaps
+  for (const A of solid) for (const [ax, sg] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]]) {
+    const pa = ax === 'x' ? 'z' : 'x', face = sg > 0 ? A.b.max[ax] : A.b.min[ax];
+    let best = Infinity, B = null, mid = 0, yy = 0;
+    for (const C of solid) {
+      if (C === A) continue;
+      const o = ov(A.b.min[pa], A.b.max[pa], C.b.min[pa], C.b.max[pa]), oy = ov(A.b.min.y, A.b.max.y, C.b.min.y, C.b.max.y);
+      if (o < 0.05 || oy < 0.05) continue;
+      const d = sg > 0 ? C.b.min[ax] - face : face - C.b.max[ax];
+      if (d < -0.01 || d >= best) continue;
+      best = d; B = C; mid = (Math.max(A.b.min[pa], C.b.min[pa]) + Math.min(A.b.max[pa], C.b.max[pa])) / 2; yy = Math.max(A.b.min.y, C.b.min.y);
+    }
+    const wall = ax === 'x' ? (sg > 0 ? r.x1 - face : face - r.x0) : (sg > 0 ? r.z1 - face : face - r.z0);
+    if (!B || wall < best) {   // to the wall
+      if (wall < 0.05 || wall > 1.52) continue;   // > 5 ft = open floor (the free-floor figure covers it)
+      best = wall; B = null; mid = (A.b.min[pa] + A.b.max[pa]) / 2; yy = A.b.min.y;
+    }
+    if (best < 0.04 || best > 3.05) continue;   // touching / tucked-in chairs, or far across the room
+    const key = B ? [A.g.id, B.g.id].sort().join('|') + ax : A.g.id + ax + sg;
+    if (seen.has(key)) continue; seen.add(key);
+    const y = Math.max(floorY + 0.06, Math.min(yy + 0.06, 1.2));
+    const a = new THREE.Vector3(), b = new THREE.Vector3();
+    a[ax] = face; a[pa] = mid; a.y = y; b.copy(a); b[ax] = face + sg * best;
+    out.push({ a, b, d: best, wall: !B });
+  }
+  return out;
+}
+function measureOverlay(force) {
+  const R = ms.on ? msRoom() : null;
+  if (!R || !rooms[R]) { if (ms.group.children.length || ms.pts.length) { ms.group.clear(); ms.pts = []; ms.labels.forEach(l => l.style.display = 'none'); ms.sig = ''; invalidate(); } return; }
+  const now = performance.now(); if (!force && now - ms.t < 400) return; ms.t = now;
+  const list = msCollect(R), r = rooms[R];
+  const sig = [R, mode, ms.room, ms.wood, ms.furn, ms.gaps, ms.unit, showLoose, ...list.map(o => o.g.id + o.b.min.toArray().concat(o.b.max.toArray()).map(v => v.toFixed(3)).join())].join(';');
+  if (sig === ms.sig && !force) return; ms.sig = sig;
+  ms.group.traverse(o => o.geometry && o.geometry.dispose()); ms.group.clear(); ms.pts = [];
+  const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2, floorY = msVert(cx, cz, false) ?? 0.04;
+  if (ms.room) {
+    const y = floorY + 0.02, w = r.x1 - r.x0, d = r.z1 - r.z0, T = 0.12;
+    ms.group.add(msLine(new THREE.Vector3(r.x0, y, r.z0 + T), new THREE.Vector3(r.x1, y, r.z0 + T), msMat.room));
+    ms.group.add(msLine(new THREE.Vector3(r.x0 + T, y, r.z0), new THREE.Vector3(r.x0 + T, y, r.z1), msMat.room));
+    msLabel(`${R} · width ${msLen(w)}`, new THREE.Vector3(cx, y, r.z0 + T), 'msroom');
+    msLabel(`length ${msLen(d)}`, new THREE.Vector3(r.x0 + T, y, cz), 'msroom');
+    // ceiling: sample the centre + 4 points (false ceiling band vs raised centre)
+    const cs = [[cx, cz], [r.x0 + 0.3, r.z0 + 0.3], [r.x1 - 0.3, r.z0 + 0.3], [r.x0 + 0.3, r.z1 - 0.3], [r.x1 - 0.3, r.z1 - 0.3]].map(([x, z]) => msVert(x, z, true)).filter(v => v !== null);
+    if (cs.length) {
+      const lo = Math.min(...cs) - floorY, hi = Math.max(...cs) - floorY;
+      ms.group.add(msLine(new THREE.Vector3(r.x0 + T, floorY, r.z1 - T), new THREE.Vector3(r.x0 + T, floorY + hi, r.z1 - T), msMat.room));
+      msLabel('ceiling ' + (hi - lo > 0.03 ? msLen(lo) + ' – ' + msLen(hi) : msLen(hi)), new THREE.Vector3(r.x0 + T, floorY + hi * 0.55, r.z1 - T), 'msroom');
+    }
+  }
+  for (const o of list) {
+    if (o.wood ? !ms.wood : !ms.furn) continue;
+    ms.group.add(msBoxLines(o.b, o.wood ? msMat.wood : msMat.furn));
+    const W = Math.max(o.s.x, o.s.z), D = Math.min(o.s.x, o.s.z), up = o.b.min.y - floorY, H = up > 0.15 ? o.s.y : o.b.max.y - floorY;
+    const nm = (o.g.name || o.g.id.split('/').pop()).replace(/^approved\s*/i, '').slice(0, 26);
+    msLabel(`${nm}\nW ${msLen(W)} · D ${msLen(D)} · H ${msLen(H)}` + (up > 0.15 ? `\n${msLen(up)} off floor` : ''),
+      new THREE.Vector3((o.b.min.x + o.b.max.x) / 2, o.b.max.y + 0.04, (o.b.min.z + o.b.max.z) / 2), o.wood ? 'mswood' : 'msfurn');
+  }
+  if (ms.gaps) {
+    const shown = list.filter(o => (o.wood ? ms.wood : ms.furn));
+    for (const gp of msGaps(shown, r, floorY)) {
+      const tight = gp.d < 0.6;
+      ms.group.add(msLine(gp.a, gp.b, tight ? msMat.tight : msMat.gap));
+      msLabel(msLen(gp.d) + (gp.wall ? ' ↔ wall' : ''), gp.a.clone().lerp(gp.b, 0.5), tight ? 'msgap tight' : 'msgap');
+    }
+  }
+  for (let i = ms.pts.length; i < ms.labels.length; i++) ms.labels[i].style.display = 'none';
+  // free floor: 5 cm raster of the room minus everything standing on the floor (rugs excluded), woodwork + furniture
+  const C = 0.05, nx = Math.max(1, Math.round((r.x1 - r.x0) / C)), nz = Math.max(1, Math.round((r.z1 - r.z0) / C)), occ = new Uint8Array(nx * nz);
+  for (const o of list) {
+    if (o.s.y < 0.08 || o.b.min.y - floorY > 0.5) continue;   // rug / wall-hung (≥ 0.5 m off the floor: you can still walk under it)
+    const i0 = Math.max(0, Math.floor((o.b.min.x - r.x0) / C)), i1 = Math.min(nx, Math.ceil((o.b.max.x - r.x0) / C));
+    const j0 = Math.max(0, Math.floor((o.b.min.z - r.z0) / C)), j1 = Math.min(nz, Math.ceil((o.b.max.z - r.z0) / C));
+    for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) occ[j * nx + i] = 1 + (o.wood ? 0 : 1);
+  }
+  let wC = 0, fC = 0; for (const v of occ) { if (v === 1) wC++; else if (v === 2) fC++; }
+  const total = (r.x1 - r.x0) * (r.z1 - r.z0), cell = total / (nx * nz), used = (wC + fC) * cell;
+  const sq = a => ms.unit === 'm' ? a.toFixed(1) + ' m²' : Math.round(a * 10.7639) + ' sq ft';
+  ms.area = { total, woodwork: wC * cell, furniture: fC * cell, free: total - used };
+  const ae = $('msArea'); if (ae) ae.innerHTML = `Floor <b>${sq(total)}</b> · woodwork ${sq(wC * cell)} · furniture ${sq(fC * cell)} · <b class="msfree">free ${sq(total - used)} (${Math.round(100 * (total - used) / total)}%)</b>`;
+  ms.R = R; renderMeasureBar(); window.__measure = { room: R, items: list.length, labels: ms.pts.length, area: ms.area }; invalidate();
+}
+function updateMeasureLabels() { ms.labels.forEach((l, i) => { const p = ms.pts[i]; if (!p || !ms.on) l.style.display = 'none'; else place(l, p.x, p.y, p.z); }); }
+function renderMeasureBar() {
+  const bar = $('msBar'); if (!bar) return; ms.barR = msRoom();
+  $('tMeasure') && $('tMeasure').classList.toggle('on', ms.on);
+  bar.style.display = ms.on && !params.has('tour') ? 'flex' : 'none';
+  bar.querySelectorAll('button[data-k]').forEach(b => { const k = b.dataset.k; b.classList.toggle('on', k === 'unit' ? ms.unit === 'm' : !!ms[k]); if (k === 'unit') b.textContent = ms.unit === 'm' ? 'metres' : 'feet'; });
+  const R = msRoom(); $('msRoom').textContent = R ? R : (mode === 'plan' ? 'open a room or walk in' : '—');
+}
+function setMeasure(on) { ms.on = on; msSave(); renderMeasureBar(); measureOverlay(true); setMsg('Measure ' + (on ? 'on (T to hide)' : 'off')); }
 
 /* ---------- view settings ---------- */
 const SET = 'candeur3302_view_v2';
@@ -2088,9 +2401,12 @@ $('tCeil').onclick = () => { showCeil = !showCeil; applyVisibility(); };
 $('tFurn').onclick = () => { showLoose = !showLoose; select(null); applyVisibility(); setMsg(showLoose ? 'Showing furniture, appliances and decor' : 'Interior design only: walls, panelling, TV units, wardrobes, kitchen, false ceiling and lights (furniture, appliances and decor hidden)'); };
 $('tExt').onclick = () => { showExt = !showExt; applyVisibility(); };
 $('tDim').onclick = () => { showDim = !showDim; applyVisibility(); };
+$('tMeasure').onclick = () => setMeasure(!ms.on);
+$('msBar').querySelectorAll('button[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === 'unit') ms.unit = ms.unit === 'm' ? 'ft' : 'm'; else if (k === 'off') ms.on = false; else ms[k] = !ms[k]; msSave(); renderMeasureBar(); measureOverlay(true); });
+renderMeasureBar();
 
 /* ---------- walking ---------- */
-canvas.addEventListener('click', e => { if (mode !== 'walk') return; if (carry || performance.now() - carryT < 400 || e.ctrlKey || e.metaKey) return; if (!walk.locked) canvas.requestPointerLock(); else if (picking) confirmPick(hl.t); else { const hs = hotAt(0, 0); if (hs) enterSwitchMode(hs); else interact(); } });
+canvas.addEventListener('click', e => { if (mode !== 'walk' || TOUCH) return; if (carry || performance.now() - carryT < 400 || e.ctrlKey || e.metaKey) return; if (!walk.locked) canvas.requestPointerLock(); else if (picking) confirmPick(hl.t); else { const hs = hotAt(0, 0); if (hs) enterSwitchMode(hs); else interact(); } });
 document.addEventListener('pointerlockchange', () => { walk.locked = document.pointerLockElement === canvas; if (carry && mode === 'walk' && !walk.locked) endCarry('Esc'); });
 document.addEventListener('mousemove', e => {
   if (!walk.locked) return;
@@ -2110,6 +2426,7 @@ addEventListener('keydown', e => {
     if (carry) { const c = carry; endCarry('cancel'); if (c.moved) undo(); setMsg('Move cancelled'); } else undo();
     return;
   }
+  if (e.code === 'KeyT' && !e.repeat && !picking) { setMeasure(!ms.on); return; }
   if (mode === 'walk') {
     if (e.code === 'KeyC') { collide = !collide; setMsg('Collisions ' + (collide ? 'on' : 'off (noclip)')); }
     if (e.code === 'KeyE' && !e.repeat) interact();
@@ -2132,10 +2449,15 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 function stepWalk(dt) {
-  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  let run = keys.ShiftLeft || keys.ShiftRight, len = Math.hypot(f, s) || 1;
+  if (tmv.on && !f && !s) {   // touch joystick: analog, push to the rim to run
+    f = tmv.f; s = tmv.s; const mag = Math.hypot(f, s); run = mag > 0.92; len = 1;
+    if (walk.seated && mag > 0.3) standUp();
+  }
   if ((f || s) && !walk.seated) {
-    const sp = (keys.ShiftLeft || keys.ShiftRight ? 3.0 : 1.3) * dt, len = Math.hypot(f, s) || 1;
+    const sp = (run ? (tmv.on ? 2.2 : 3.0) : 1.3) * dt;
     const fx = -Math.sin(walk.yaw), fz = -Math.cos(walk.yaw), rx = Math.cos(walk.yaw), rz = -Math.sin(walk.yaw);
     const dx = (fx * f + rx * s) / len * sp, dz = (fz * f + rz * s) / len * sp;
     if (!collide || !hits(walk.x + dx, walk.z)) walk.x += dx;
@@ -2327,6 +2649,18 @@ $('eSave').onclick = () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(exportLayout(), null, 1)], { type: 'application/json' }));
   a.download = 'home_layout.json'; a.click(); URL.revokeObjectURL(a.href);
 };
+// 3D-print miniature (print/printable.js, loaded on demand): four binary STL files in mm (floor_base, walls, doors_windows, furniture)
+async function printableSTL(name = 'floor_base') { const m = await import('./print/printable.js'); const r = m.printableSTL(THREE, scene, groups, name); window.__printInfo = r.info; return r.buffer; }
+document.querySelectorAll('[data-print]').forEach(b => { b.onclick = async () => {
+  const name = b.dataset.print;
+  try {
+    if (name === 'preview') { const m = await import('./print/printable.js'); setMsg(m.togglePreview(THREE, scene, groups) ? 'Print preview: east of the balconies (orbit / plan view)' : 'Print preview hidden'); shadowsDirty(); return; }
+    setMsg('Building ' + name + '.stl…');
+    const buf = await printableSTL(name), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'model/stl' }));
+    a.download = name + '.stl'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setMsg(`${name}.stl saved · 1:${window.__printInfo.ratio.toFixed(1)} · ${(buf.byteLength / 1048576).toFixed(2)} MB`);
+  } catch (e) { console.error(e); setMsg('Could not build ' + name + '.stl'); }
+}; });
 $('eLoad').onclick = () => {
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
   i.onchange = async () => { try { importLayout(JSON.parse(await i.files[0].text())); persist(); } catch (e) { setMsg('Could not read that layout file'); } }; i.click();
@@ -2599,7 +2933,7 @@ function loop() {
   const now = performance.now();
   if (clr.dirty && now - clr.t > 120) { clr.dirty = false; clr.t = now; measureClearances(); }
   if (P) t0 = pt('misc', t0);
-  cutawayWalls(); updateLights(); updateLabels(); hud(); updateCompass();
+  cutawayWalls(); updateLights(); updateLabels(); measureOverlay(); updateMeasureLabels(); if (ms.on && ms.barR !== msRoom()) renderMeasureBar(); hud(); updateCompass();
   if (P) t0 = pt('lightsHud', t0);
   ensureSize();
   if (RQ.bench) return;   // __app.perfBench() is rendering
@@ -2636,7 +2970,7 @@ function loop() {
 const TOUR = params.has('tour');
 function setupTour() {
   const st = document.createElement('style');
-  st.textContent = `#side,#hud,#msg,#cross,#hint,#compass,#pickTip,#projSwitch,#designBar,.lbl,#load{display:none!important}`; hotGroup.visible = false; st.textContent += `
+  st.textContent = `#side,#printBox,#hud,#msg,#cross,#hint,#compass,#pickTip,#projSwitch,#designBar,.lbl,#load{display:none!important}`; hotGroup.visible = false; st.textContent += `
     #tourCap{position:fixed;left:72px;bottom:64px;color:#fff;font:600 40px/1.15 -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.01em;
       text-shadow:0 2px 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.7);opacity:0;z-index:40;pointer-events:none}
     #tourCap small{display:block;font-size:21px;font-weight:400;opacity:.88;margin-top:6px;letter-spacing:.03em}
@@ -2711,4 +3045,70 @@ function setupTour() {
     })),
   };
 }
+
+/* ---------- mobile touch walk (owner 2026-12-03) ----------
+   Only when TOUCH: walk-only UI. Left thumb = joystick (push to the rim to run), drag anywhere else = look,
+   the round button appears when a door / drawer / seat is in front of you (open, close, sit, stand up). */
+let touchActT = 0, touchAct = null;
+function updateTouchAction() {
+  const b = $('tAct'); if (!b) return;
+  const now = performance.now(); if (now - touchActT < 150) return; touchActT = now;
+  let label = '';
+  if (mode === 'walk') {
+    if (walk.seated) label = 'Stand up';
+    else { const p = pickAt(0, 0, 2.8); if (p) label = p.kind === 'mover' ? `${p.mv.info.type === 'roll' ? (p.mv.target > 0.5 ? 'Raise' : 'Lower') : (p.mv.target > 0.5 ? 'Close' : 'Open')} ${p.mv.label}` : `Sit on ${p.g.name.toLowerCase()}`; }
+  }
+  if (label === touchAct) return; touchAct = label;
+  b.style.display = label ? 'flex' : 'none'; $('tActL').textContent = label;
+}
+function setupTouch() {
+  if (!TOUCH || TOUR) return;
+  document.body.classList.add('touch');
+  hotGroup.visible = false;
+  const ui = document.createElement('div'); ui.id = 'touchUI';
+  ui.innerHTML = `<div id="tJoy"><div id="tKnob"></div></div>
+    <button id="tAct" type="button"><span>✋</span><small id="tActL"></small></button>
+    <button id="tFull" type="button" title="Full screen">⛶</button>
+    <div id="tHelp">Left thumb: move (push to the edge to run)<br>Drag anywhere else: look around<br>✋ appears near doors, drawers and seats</div>`;
+  document.body.appendChild(ui);
+  const joy = $('tJoy'), knob = $('tKnob'), R = 52;
+  let joyId = null, joyC = null, lookId = null, lookP = null;
+  const setKnob = (dx, dy) => { knob.style.transform = `translate(${dx}px, ${dy}px)`; };
+  joy.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (joyId !== null) return;
+    joyId = e.pointerId; joy.setPointerCapture(e.pointerId);
+    const r = joy.getBoundingClientRect(); joyC = [r.left + r.width / 2, r.top + r.height / 2];
+    tmv.on = true; joyMove(e); $('tHelp').classList.add('gone');
+  });
+  const joyMove = e => {
+    if (e.pointerId !== joyId) return;
+    let dx = e.clientX - joyC[0], dy = e.clientY - joyC[1]; const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    setKnob(dx, dy);
+    const dead = 0.12, mx = dx / R, my = -dy / R, m = Math.hypot(mx, my);
+    if (m < dead) { tmv.f = tmv.s = 0; } else { const k = (m - dead) / (1 - dead) / m; tmv.f = my * k; tmv.s = mx * k; }
+    RQ.lastMotion = performance.now();
+  };
+  const joyEnd = e => { if (e.pointerId !== joyId) return; joyId = null; tmv.on = false; tmv.f = tmv.s = 0; setKnob(0, 0); };
+  joy.addEventListener('pointermove', joyMove); joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel', joyEnd);
+  // look: drag on the 3D view
+  canvas.addEventListener('pointerdown', e => { if (mode !== 'walk' || lookId !== null) return; lookId = e.pointerId; lookP = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); $('tHelp').classList.add('gone'); });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== lookId) return;
+    const k = 0.0045 * camera.fov / 50, dx = e.clientX - lookP[0], dy = e.clientY - lookP[1]; lookP = [e.clientX, e.clientY];
+    walk.yaw -= dx * k; walk.pitch = THREE.MathUtils.clamp(walk.pitch - dy * k, -1.4, 1.4);
+  });
+  const lookEnd = e => { if (e.pointerId === lookId) lookId = null; };
+  canvas.addEventListener('pointerup', lookEnd); canvas.addEventListener('pointercancel', lookEnd);
+  $('tAct').addEventListener('click', e => { e.preventDefault(); interact(); touchActT = 0; touchAct = null; });
+  const fs = document.documentElement;
+  if (fs.requestFullscreen || fs.webkitRequestFullscreen) $('tFull').addEventListener('click', () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = (fs.requestFullscreen || fs.webkitRequestFullscreen).call(fs); if (r && r.catch) r.catch(() => {}); }
+  });
+  else $('tFull').style.display = 'none';
+  setTimeout(() => $('tHelp').classList.add('gone'), 9000);
+  addEventListener('contextmenu', e => e.preventDefault());
+}
+setupTouch();
 init().catch(e => { console.error(e); $('load').innerHTML = '<div>Could not load the model. Run this folder from a local web server (see README.md).<br><small>' + e + '</small></div>'; });
